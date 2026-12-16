@@ -4,414 +4,1879 @@
     <meta charset="UTF-8" />
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <!-- Pixel Font from Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.2.0/fonts/remixicon.css" rel="stylesheet" />
+    <title>Tan's Quest Line — Interactive Portfolio</title>
+    <link rel="icon" type="image/png" href="logo.png" />
+
+    <!-- Fonts: Fredoka & Nunito for cohesive illustrated storybook portfolio -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap"
+      rel="stylesheet"
+    />
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet" />
     <link rel="stylesheet" href="styles.css" />
-    <title>Tan</title>
-    <link rel="icon" type="image" href="logo.png" style="border-radius: 50%; border: 2px solid rgb(0, 0, 0);">
   </head>
-  <body>
+  <body class="is-intro-active">
+    <audio
+      id="bgm-audio"
+      src="bgm/AdhesiveWombat - Night Shade  NO COPYRIGHT 8-bit Music.mp3"
+      preload="none"
+      loop
+    ></audio>
 
-    <audio id="bgm-audio" src="bgm/AdhesiveWombat - Night Shade  NO COPYRIGHT 8-bit Music.mp3" loop></audio>
-    <!-- ========================================= -->
-    <!-- GAME START INTRO SEQUENCE                 -->
-    <!-- ========================================= -->
-    <div id="intro-overlay">
-      
-      <!-- State 1: Play Button Screen -->
-      <div id="play-screen" class="active">
-        <img src="Animations/Play.png" id="custom-play-btn" class="blink cursor-pointer" alt="Play Game">
-        <p class="subtitle mt-20">CLICK TO START</p>
+    <!-- ===================== 4-ACT STORYBOOK OPENING CUTSCENE ===================== -->
+    <div class="intro-overlay" id="intro-overlay" role="dialog" aria-modal="true" aria-label="Tan's Quest Line Opening Cutscene">
+      <!-- Sunny Illustrated Sky & Drifting Clouds Backdrop -->
+      <div class="intro-backdrop" id="intro-backdrop" aria-hidden="true">
+        <div class="intro-sun-glow"></div>
+        <div class="intro-cloud intro-cloud-1"></div>
+        <div class="intro-cloud intro-cloud-2"></div>
+        <div class="intro-cloud intro-cloud-3"></div>
+        <div class="intro-meadow-hills"></div>
       </div>
 
-      <!-- State 2: The Crack -->
-      <div id="crack-effect">
-        <svg id="crack-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" preserveAspectRatio="none">
-          <path class="crack-line main" d="M45 0 L55 20 L35 45 L65 65 L40 85 L50 100" />
-          <path class="crack-line main" d="M55 20 L80 25 L95 15" />
-          <path class="crack-line main" d="M35 45 L15 50 L5 40" />
-          <path class="crack-line main" d="M65 65 L90 75 L100 90" />
-          <path class="crack-line main" d="M40 85 L20 90 L0 80" />
-          
-          <path class="crack-line sub" d="M50 10 L60 5" />
-          <path class="crack-line sub" d="M45 32 L60 38 L70 30" />
-          <path class="crack-line sub" d="M25 48 L30 35 L40 28" />
-          <path class="crack-line sub" d="M50 55 L40 65 L25 60" />
-          <path class="crack-line sub" d="M75 70 L80 55 L65 50" />
-          <path class="crack-line sub" d="M45 92 L60 98" />
-          <path class="crack-line sub" d="M80 25 L85 45 L75 55" />
-          <path class="crack-line sub" d="M15 50 L20 70 L30 80" />
-        </svg>
+      <!-- Top-Right Persistent Cutscene Controls (Sound Toggle + Skip Intro) -->
+      <div class="intro-top-controls" id="intro-top-controls">
+        <button type="button" class="intro-sound-btn" id="intro-sound-btn" aria-pressed="true" title="Start BGM automatically when boarding">
+          <i class="ri-volume-up-fill" id="intro-sound-icon" aria-hidden="true"></i>
+          <span id="intro-sound-label">Music On</span>
+        </button>
+        <button type="button" class="intro-skip-btn" id="intro-skip-btn">
+          Skip Intro <i class="ri-skip-forward-mini-fill" aria-hidden="true"></i>
+        </button>
       </div>
 
-      <!-- Audio Tags -->
-      <audio id="crack-sound" src="./sfx/bone-crack.mp3"></audio>
-      <audio id="coin-sound" src="./sfx/fronbondi_skegs-sfx-mario-brothers-like-coin-grab-sound-effect-236423.mp"></audio>
-
-      <!-- State 3: Mario Animation Stage -->
-      <div id="mario-stage">
-       <h2 id="jump-prompt" class="blink" style="position: absolute; top: 15%; color: white; text-shadow: 4px 4px 0 #000; text-align: center;">TAP OR PRESS SPACE</h2>
-        <div class="gold-blocks">
-          <div class="block b1"></div>
-          <div class="block b2"></div>
-          <div class="block b3"></div>
+      <!-- ACT I: THE TICKET GATE (Storybook Loading Stage) -->
+      <div class="intro-stage intro-stage-load is-visible" id="intro-stage-load">
+        <div class="intro-plaque">
+          <span class="plaque-nail" aria-hidden="true"></span>
+          <span class="intro-plaque-text">TAN'S QUEST LINE</span>
+          <span class="plaque-nail" aria-hidden="true"></span>
         </div>
-        <div class="mario-spriteStanding"></div>
+        <p class="intro-load-sub">BSIT4-A Interactive Portfolio Adventure</p>
+
+        <!-- Miniature Illustrated Railway Loading Track -->
+        <div class="intro-track-wrap">
+          <div class="intro-mini-train" id="intro-mini-train" aria-hidden="true">
+            <svg viewBox="0 0 180 58" xmlns="http://www.w3.org/2000/svg">
+              <!-- Rear Car -->
+              <rect x="4" y="18" width="44" height="24" rx="6" fill="#1aa29c" stroke="#153c42" stroke-width="3" />
+              <rect x="2" y="14" width="48" height="7" rx="3.5" fill="#5ce1d6" stroke="#153c42" stroke-width="2.5" />
+              <rect x="10" y="23" width="32" height="11" rx="3" fill="#dff8ff" stroke="#153c42" stroke-width="2" />
+              <circle cx="16" cy="46" r="5" fill="#394959" stroke="#ffe17d" stroke-width="2.2" />
+              <circle cx="36" cy="46" r="5" fill="#394959" stroke="#ffe17d" stroke-width="2.2" />
+              <!-- Mid Car -->
+              <line x1="48" y1="36" x2="58" y2="36" stroke="#153c42" stroke-width="4" />
+              <rect x="57" y="18" width="44" height="24" rx="6" fill="#1aa29c" stroke="#153c42" stroke-width="3" />
+              <rect x="55" y="14" width="48" height="7" rx="3.5" fill="#5ce1d6" stroke="#153c42" stroke-width="2.5" />
+              <rect x="63" y="23" width="32" height="11" rx="3" fill="#dff8ff" stroke="#153c42" stroke-width="2" />
+              <circle cx="69" cy="46" r="5" fill="#394959" stroke="#ffe17d" stroke-width="2.2" />
+              <circle cx="89" cy="46" r="5" fill="#394959" stroke="#ffe17d" stroke-width="2.2" />
+              <!-- Locomotive -->
+              <line x1="101" y1="36" x2="111" y2="36" stroke="#153c42" stroke-width="4" />
+              <path d="M144 6 L156 6 L154 20 L146 20 Z" fill="#175a63" stroke="#153c42" stroke-width="2.5" />
+              <rect x="142" y="3" width="16" height="5" rx="2" fill="#f7c844" stroke="#153c42" stroke-width="2" />
+              <rect x="110" y="14" width="24" height="30" rx="5" fill="#147f7e" stroke="#153c42" stroke-width="3" />
+              <rect x="107" y="11" width="30" height="6" rx="3" fill="#5ce1d6" stroke="#153c42" stroke-width="2.5" />
+              <rect x="115" y="20" width="14" height="11" rx="2.5" fill="#dff8ff" stroke="#153c42" stroke-width="2" />
+              <rect x="131" y="21" width="29" height="21" rx="6" fill="#1aa29c" stroke="#153c42" stroke-width="3" />
+              <circle cx="161" cy="31" r="4.5" fill="#fff099" stroke="#153c42" stroke-width="2" />
+              <path d="M158 39 L168 45 L156 45 Z" fill="#ef6b4a" stroke="#153c42" stroke-width="2" />
+              <circle cx="120" cy="47" r="6" fill="#394959" stroke="#ffe17d" stroke-width="2.5" />
+              <circle cx="140" cy="47" r="5.5" fill="#394959" stroke="#ffe17d" stroke-width="2.2" />
+              <circle cx="154" cy="47" r="5" fill="#394959" stroke="#ffe17d" stroke-width="2.2" />
+            </svg>
+          </div>
+          <div class="intro-rail-bar">
+            <div class="intro-rail-fill" id="intro-rail-fill"></div>
+          </div>
+        </div>
+        <p class="intro-load-caption" id="intro-load-caption">Polishing the rails…</p>
+      </div>
+
+      <!-- ACT II: MEET THE CONDUCTOR (Interactive RPG Profile Introduction Dialogue) -->
+      <div class="intro-stage intro-stage-dialogue" id="intro-stage-dialogue" hidden>
+        <div class="intro-story-card">
+          <!-- Left: Christian's Storybook Portrait Medallion -->
+          <div class="intro-hero-col">
+            <div class="intro-portrait-halo">
+              <div class="intro-portrait-frame">
+                <img src="atan.jpg" alt="Christian Misal" />
+              </div>
+              <span class="intro-lv-chip"><i class="ri-sparkling-fill" aria-hidden="true"></i> LV.19 &bull; BSIT4-A</span>
+            </div>
+            <div class="intro-role-chips">
+              <span><i class="ri-quill-pen-fill" aria-hidden="true"></i> Script Writer</span>
+              <span><i class="ri-gamepad-fill" aria-hidden="true"></i> Game Dev</span>
+              <span><i class="ri-map-pin-2-fill" aria-hidden="true"></i> 12 Quests</span>
+            </div>
+          </div>
+
+          <!-- Right: Classic Storybook RPG Dialogue Box -->
+          <div class="intro-dialogue-col">
+            <div class="intro-speaker-row">
+              <span class="intro-speaker-badge">Christian "Tan" Misal</span>
+              <span class="intro-step-dots" id="intro-step-dots" aria-label="Dialogue progress">
+                <span class="is-active"></span>
+                <span></span>
+                <span></span>
+              </span>
+            </div>
+
+            <div class="intro-dialogue-box" id="intro-dialogue-box" title="Click to continue">
+              <p class="intro-dialogue-text" id="intro-dialogue-text"></p>
+              <span class="intro-dialogue-caret" id="intro-dialogue-caret" aria-hidden="true">▼</span>
+            </div>
+
+            <div class="intro-dialogue-actions">
+              <!-- Shown on Lines 1 & 2 -->
+              <button type="button" class="intro-btn-primary" id="intro-next-line">
+                Continue <i class="ri-arrow-right-s-line" aria-hidden="true"></i>
+              </button>
+
+              <!-- Shown on Final Line (Line 3) -->
+              <button type="button" class="intro-btn-board" id="intro-board-btn" hidden>
+                <i class="ri-train-fill" aria-hidden="true"></i> BOARD THE TRAIN
+              </button>
+
+              <button type="button" class="intro-btn-secondary" id="intro-open-profile">
+                <i class="ri-user-star-line" aria-hidden="true"></i> Full Profile
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ACT III: ALL ABOARD! (Stamp + Train Rush + Billowy Steam Curtain Wipe) -->
+      <div class="intro-stage intro-stage-depart" id="intro-stage-depart" hidden aria-hidden="true">
+        <div class="intro-ticket-stamp" id="intro-ticket-stamp">
+          <span>★ ALL ABOARD! ★</span>
+        </div>
+        <div class="intro-rush-train" id="intro-rush-train">
+          <svg viewBox="0 0 280 90" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="205" cy="18" r="14" fill="#ffffff" opacity="0.92" />
+            <circle cx="176" cy="14" r="18" fill="#ffffff" opacity="0.84" />
+            <circle cx="140" cy="18" r="20" fill="#ffffff" opacity="0.7" />
+            <circle cx="96" cy="20" r="16" fill="#ffffff" opacity="0.55" />
+            <!-- Rear Car -->
+            <rect x="8" y="34" width="68" height="36" rx="9" fill="#1aa29c" stroke="#153c42" stroke-width="4" />
+            <rect x="4" y="28" width="76" height="10" rx="5" fill="#5ce1d6" stroke="#153c42" stroke-width="3.5" />
+            <rect x="17" y="42" width="50" height="17" rx="4" fill="#dff8ff" stroke="#153c42" stroke-width="2.5" />
+            <circle cx="28" cy="76" r="7.5" fill="#394959" stroke="#ffe17d" stroke-width="3" />
+            <circle cx="58" cy="76" r="7.5" fill="#394959" stroke="#ffe17d" stroke-width="3" />
+            <!-- Mid Car -->
+            <line x1="76" y1="62" x2="90" y2="62" stroke="#153c42" stroke-width="6" />
+            <rect x="88" y="34" width="68" height="36" rx="9" fill="#1aa29c" stroke="#153c42" stroke-width="4" />
+            <rect x="84" y="28" width="76" height="10" rx="5" fill="#5ce1d6" stroke="#153c42" stroke-width="3.5" />
+            <rect x="97" y="42" width="50" height="17" rx="4" fill="#dff8ff" stroke="#153c42" stroke-width="2.5" />
+            <circle cx="108" cy="76" r="7.5" fill="#394959" stroke="#ffe17d" stroke-width="3" />
+            <circle cx="138" cy="76" r="7.5" fill="#394959" stroke="#ffe17d" stroke-width="3" />
+            <!-- Locomotive -->
+            <line x1="156" y1="62" x2="170" y2="62" stroke="#153c42" stroke-width="6" />
+            <path d="M222 14 L240 14 L237 36 L225 36 Z" fill="#175a63" stroke="#153c42" stroke-width="3.5" />
+            <rect x="219" y="9" width="24" height="7" rx="3" fill="#f7c844" stroke="#153c42" stroke-width="3" />
+            <rect x="168" y="26" width="38" height="46" rx="7" fill="#147f7e" stroke="#153c42" stroke-width="4" />
+            <rect x="163" y="21" width="48" height="9" rx="4.5" fill="#5ce1d6" stroke="#153c42" stroke-width="3.5" />
+            <rect x="176" y="35" width="22" height="17" rx="4" fill="#dff8ff" stroke="#153c42" stroke-width="2.5" />
+            <rect x="202" y="38" width="44" height="32" rx="8" fill="#1aa29c" stroke="#153c42" stroke-width="4" />
+            <circle cx="248" cy="54" r="7" fill="#fff099" stroke="#153c42" stroke-width="3" />
+            <path d="M244 66 L260 75 L240 75 Z" fill="#ef6b4a" stroke="#153c42" stroke-width="3" />
+            <circle cx="184" cy="78" r="9.5" fill="#394959" stroke="#ffe17d" stroke-width="3.5" />
+            <circle cx="216" cy="78" r="8.5" fill="#394959" stroke="#ffe17d" stroke-width="3" />
+            <circle cx="238" cy="78" r="7.5" fill="#394959" stroke="#ffe17d" stroke-width="3" />
+          </svg>
+        </div>
+      </div>
+
+      <!-- ACT IV: BILLOWY PARTING CLOUD CURTAINS (part outward to reveal live map!) -->
+      <div class="intro-cloud-curtain curtain-left" id="curtain-left" aria-hidden="true"></div>
+      <div class="intro-cloud-curtain curtain-right" id="curtain-right" aria-hidden="true"></div>
+    </div>
+
+    <!-- ===================== TOP HEADER BAR ===================== -->
+    <header class="site-header" role="banner">
+      <div class="header-inner">
+        <!-- Brand + Progress -->
+        <div class="header-left">
+          <button type="button" class="brand-btn" id="brand-reset" title="Reset map view">
+            <span class="brand-emblem" aria-hidden="true">
+              <i class="ri-train-line"></i>
+            </span>
+            <span class="brand-text">
+              <span class="brand-title">TAN'S QUEST LINE</span>
+              <span class="brand-sub">BSIT4-A Portfolio Map</span>
+            </span>
+          </button>
+
+          <div class="progress-pill" aria-live="polite" title="Quests explored this session">
+            <i class="ri-compass-3-fill" aria-hidden="true"></i>
+            <span id="explored-count">0 / 12</span>
+            <span class="progress-track" aria-hidden="true">
+              <span class="progress-fill" id="explored-bar"></span>
+            </span>
+          </div>
+        </div>
+
+        <!-- Center Semester Filter & Map Controls -->
+        <nav class="header-center" aria-label="Quest map filters">
+          <div class="semester-tabs" role="tablist" aria-label="Filter quests by semester">
+            <button type="button" class="sem-tab is-active" data-filter="all" role="tab" aria-selected="true">
+              All <span class="tab-count">12</span>
+            </button>
+            <button type="button" class="sem-tab" data-filter="1" role="tab" aria-selected="false">
+              Sem 1 <span class="tab-count">7</span>
+            </button>
+            <button type="button" class="sem-tab" data-filter="2" role="tab" aria-selected="false">
+              Sem 2 <span class="tab-count">5</span>
+            </button>
+          </div>
+
+          <button
+            type="button"
+            class="header-chip"
+            id="toggle-labels"
+            aria-pressed="false"
+            title="Show or hide landmark names on the map"
+          >
+            <i class="ri-price-tag-3-line" aria-hidden="true"></i>
+            <span>Names</span>
+          </button>
+
+          <!-- Day / Sunset / Night Cycle Control -->
+          <div class="time-cycle-group" role="group" aria-label="Time of day lighting">
+            <button type="button" class="time-btn is-active" id="time-mode-btn" data-time-mode="day" title="Switch Day / Sunset / Night">
+              <i class="ri-sun-fill" id="time-mode-icon" aria-hidden="true"></i>
+              <span id="time-mode-label">Day</span>
+            </button>
+            <button type="button" class="time-auto-btn" id="time-auto-btn" aria-pressed="false" title="Toggle automatic Day-Sunset-Night cycle">
+              <i class="ri-refresh-line" aria-hidden="true"></i>
+            </button>
+          </div>
+        </nav>
+
+        <!-- Right: Compact BGM + Clickable Character Profile Pill -->
+        <div class="header-right">
+          <div class="bgm-widget" aria-label="Background music controls">
+            <button
+              type="button"
+              id="bgm-toggle"
+              class="bgm-btn"
+              aria-pressed="false"
+              aria-label="Play background music"
+              title="Play / Pause BGM"
+            >
+              <i class="ri-music-2-fill" id="bgm-icon" aria-hidden="true"></i>
+              <span class="eq-bars" aria-hidden="true">
+                <span></span><span></span><span></span>
+              </span>
+            </button>
+            <label class="sr-only" for="bgm-select">Choose background music track</label>
+            <select id="bgm-select" class="bgm-select" title="Select BGM Track">
+              <option value="__lofi__" selected>Lo-Fi Chill</option>
+              <option value="bgm/AdhesiveWombat - Night Shade  NO COPYRIGHT 8-bit Music.mp3">8-Bit Classic</option>
+              <option value="bgm/Janine Berdin performs What if I miss you for the rest of my life_ LIVE on Wish 107.5 Bus.mp3">Overworld</option>
+              <option value="bgm/The Juans and Janine Berdin perform Ano Ba Talaga Tayo_ LIVE on Wish 107.5 Bus.mp3">Underground</option>
+              <option value="bgm/Silent Sanctuary - Bumalik Ka Na Sa'kin (Official Lyric Video).mp3">Boss Fight</option>
+              <option value="bgm/Le John - Naiilang (Official Music Video).mp3">Coward Knight</option>
+              <option value="bgm/Ako Na Na Lang - The Juans (Official Lyric Video).mp3">Protect</option>
+            </select>
+            <label class="sr-only" for="bgm-volume">Music volume</label>
+            <input
+              type="range"
+              id="bgm-volume"
+              class="bgm-volume"
+              min="0"
+              max="1"
+              step="0.05"
+              value="0.15"
+              title="Volume"
+            />
+          </div>
+
+          <button
+            type="button"
+            class="profile-trigger"
+            id="profile-trigger"
+            aria-haspopup="dialog"
+            aria-controls="profile-modal"
+          >
+            <span class="profile-avatar-ring">
+              <img src="atanes.jpg" alt="Christian Misal" class="profile-avatar-img" />
+              <span class="profile-online-dot" aria-hidden="true"></span>
+            </span>
+            <span class="profile-trigger-text">
+              <span class="profile-trigger-name">Tan <span class="profile-lv-badge">LV.19</span></span>
+              <span class="profile-trigger-sub">Character Profile <i class="ri-arrow-right-s-line"></i></span>
+            </span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ===================== SINGLE-SCREEN INTERACTIVE WORKSPACE ===================== -->
+    <main class="app-stage" id="app-stage">
+      <div class="rail-workspace" id="rail-workspace">
+        <!-- Interactive Illustrated Quest Map -->
+        <section class="map-stage" aria-label="Interactive portfolio railway map">
+          <div class="map-viewport" id="map-viewport">
+            <svg
+              class="rail-map"
+              id="rail-map"
+              viewBox="0 0 1500 1000"
+              preserveAspectRatio="xMidYMid meet"
+              role="group"
+              aria-labelledby="map-svg-title map-svg-desc"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <title id="map-svg-title">Tan's Quest Line — Interactive Illustrated Map</title>
+              <desc id="map-svg-desc">
+                A detailed illustrated railway town with 12 clickable landmarks representing Christian Misal's Semester 1 and Semester 2 college projects. Click any landmark to move the train and open its Quest Preview.
+              </desc>
+
+              <defs>
+                <!-- Warm golden selection glow -->
+                <filter id="landmark-glow" x="-45%" y="-45%" width="190%" height="190%">
+                  <feGaussianBlur stdDeviation="14" result="blur" />
+                  <feMerge>
+                    <feMergeNode in="blur" />
+                    <feMergeNode in="SourceGraphic" />
+                  </feMerge>
+                </filter>
+
+                <filter id="pin-shadow" x="-40%" y="-40%" width="180%" height="180%">
+                  <feDropShadow dx="0" dy="6" stdDeviation="5" flood-color="#17383e" flood-opacity="0.38" />
+                </filter>
+
+                <filter id="sign-shadow" x="-20%" y="-20%" width="140%" height="160%">
+                  <feDropShadow dx="0" dy="5" stdDeviation="4" flood-color="#1c3b36" flood-opacity="0.32" />
+                </filter>
+
+                <radialGradient id="golden-aura-grad" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#fff8b5" stop-opacity="0.62" />
+                  <stop offset="62%" stop-color="#ffd447" stop-opacity="0.32" />
+                  <stop offset="100%" stop-color="#ffb703" stop-opacity="0" />
+                </radialGradient>
+
+                <radialGradient id="hover-aura-grad" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#ffffff" stop-opacity="0.45" />
+                  <stop offset="70%" stop-color="#ffe787" stop-opacity="0.22" />
+                  <stop offset="100%" stop-color="#ffe787" stop-opacity="0" />
+                </radialGradient>
+
+                <linearGradient id="pin-red-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#ff6b57" />
+                  <stop offset="100%" stop-color="#d9322c" />
+                </linearGradient>
+
+                <linearGradient id="wood-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#f3c778" />
+                  <stop offset="55%" stop-color="#df9e4d" />
+                  <stop offset="100%" stop-color="#bd7832" />
+                </linearGradient>
+
+                <linearGradient id="train-teal" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#27b6a8" />
+                  <stop offset="100%" stop-color="#127572" />
+                </linearGradient>
+              </defs>
+
+              <!-- Clean-Plate 12-Landmark Illustrated Map Artwork (static moving props cleanly removed) -->
+              <image
+                href="assets/quest-map-clean.jpg"
+                x="0"
+                y="0"
+                width="1500"
+                height="1000"
+                preserveAspectRatio="none"
+              />
+
+              <!-- ============================================================
+                   LIVING ANIMATED WORLD SPRITES (60 FPS Cartoon SVG Layer)
+                   ============================================================ -->
+
+              <!-- SKY LAYER: Drifting Clouds, Radiant Rotating Sun, Wind Turbines & Hot Air Balloon -->
+              <g id="world-sky-layer">
+                <!-- Drifting Fluffy White Clouds -->
+                <g class="sky-clouds" aria-hidden="true">
+                  <g transform="translate(110 56)">
+                    <g class="cloud-drift cloud-drift-1">
+                      <path
+                        d="M-48 12 C-58 12 -64 4 -60 -4 C-56 -11 -46 -13 -38 -10 C-34 -24 -16 -30 -2 -22 C8 -30 28 -26 32 -12 C44 -13 54 -5 52 5 C50 13 40 16 30 16 L-36 16 C-42 16 -45 14 -48 12 Z"
+                        fill="#ffffff"
+                        stroke="#9ad4f5"
+                        stroke-width="3"
+                        stroke-linejoin="round"
+                      />
+                    </g>
+                  </g>
+                  <g transform="translate(432 46)">
+                    <g class="cloud-drift cloud-drift-2">
+                      <path
+                        d="M-38 10 C-46 10 -50 3 -47 -4 C-44 -9 -36 -11 -30 -8 C-26 -20 -12 -24 0 -17 C8 -23 24 -20 27 -9 C36 -10 44 -4 42 4 C40 11 32 13 24 13 L-28 13 C-33 13 -36 12 -38 10 Z"
+                        fill="#ffffff"
+                        stroke="#9ad4f5"
+                        stroke-width="2.8"
+                        stroke-linejoin="round"
+                      />
+                    </g>
+                  </g>
+                  <g transform="translate(1158 48)">
+                    <g class="cloud-drift cloud-drift-3">
+                      <path
+                        d="M-42 10 C-51 10 -56 3 -52 -4 C-48 -10 -40 -12 -33 -9 C-29 -21 -14 -26 -1 -19 C8 -25 25 -22 29 -10 C39 -11 48 -4 46 5 C44 12 36 14 27 14 L-32 14 C-37 14 -40 12 -42 10 Z"
+                        fill="#ffffff"
+                        stroke="#9ad4f5"
+                        stroke-width="2.8"
+                        stroke-linejoin="round"
+                      />
+                    </g>
+                  </g>
+                </g>
+
+                <!-- 1. Radiant Rotating Sun (visible in Day & Sunset) + Crescent Moon & Twinkling Stars (Night!) -->
+                <g transform="translate(1354 72)" aria-hidden="true">
+                  <!-- Sun -->
+                  <g class="celestial-sun">
+                    <circle class="ambient-sun-glow" cx="0" cy="0" r="76" fill="#fff099" opacity="0.28" />
+                    <g class="sun-rays-spin">
+                      <g stroke="#ffd633" stroke-width="7.5" stroke-linecap="round">
+                        <line x1="0" y1="-44" x2="0" y2="-62" />
+                        <line x1="0" y1="44" x2="0" y2="62" />
+                        <line x1="-44" y1="0" x2="-62" y2="0" />
+                        <line x1="44" y1="0" x2="62" y2="0" />
+                        <line x1="-31" y1="-31" x2="-44" y2="-44" />
+                        <line x1="31" y1="-31" x2="44" y2="-44" />
+                        <line x1="-31" y1="31" x2="-44" y2="44" />
+                        <line x1="31" y1="31" x2="44" y2="44" />
+                      </g>
+                      <g stroke="#ffe875" stroke-width="5.5" stroke-linecap="round" transform="rotate(22.5)">
+                        <line x1="0" y1="-43" x2="0" y2="-54" />
+                        <line x1="0" y1="43" x2="0" y2="54" />
+                        <line x1="-43" y1="0" x2="-54" y2="0" />
+                        <line x1="43" y1="0" x2="54" y2="0" />
+                        <line x1="-30" y1="-30" x2="-39" y2="-39" />
+                        <line x1="30" y1="-30" x2="39" y2="-39" />
+                        <line x1="-30" y1="30" x2="-39" y2="39" />
+                        <line x1="30" y1="30" x2="39" y2="39" />
+                      </g>
+                    </g>
+                    <circle cx="0" cy="0" r="34" fill="#ffe033" stroke="#e59a12" stroke-width="4" />
+                    <circle cx="-10" cy="-10" r="10" fill="#fff8b0" opacity="0.7" />
+                  </g>
+
+                  <!-- Smiling Crescent Moon (rises in Night mode!) -->
+                  <g class="celestial-moon">
+                    <circle cx="0" cy="0" r="64" fill="#b5dbff" opacity="0.24" />
+                    <path
+                      d="M12 -32 A34 34 0 1 0 32 16 A26 26 0 1 1 12 -32 Z"
+                      fill="#fff4b8"
+                      stroke="#d4a72c"
+                      stroke-width="3.5"
+                      stroke-linejoin="round"
+                    />
+                    <circle cx="-10" cy="-6" r="4" fill="#f5dc82" opacity="0.6" />
+                    <circle cx="-2" cy="14" r="3" fill="#f5dc82" opacity="0.55" />
+                  </g>
+                </g>
+
+                <!-- Twinkling Night Stars across the Sky Band -->
+                <g class="night-stars" aria-hidden="true">
+                  <path class="twinkle-star star-1" d="M88 30 L91 37 L98 40 L91 43 L88 50 L85 43 L78 40 L85 37 Z" fill="#fff7b8" />
+                  <path class="twinkle-star star-2" d="M188 26 L190 31 L195 33 L190 35 L188 40 L186 35 L181 33 L186 31 Z" fill="#dff4ff" />
+                  <path class="twinkle-star star-3" d="M358 34 L361 40 L367 43 L361 46 L358 52 L355 46 L349 43 L355 40 Z" fill="#fff7b8" />
+                  <path class="twinkle-star star-4" d="M512 28 L514 33 L519 35 L514 37 L512 42 L510 37 L505 35 L510 33 Z" fill="#ffffff" />
+                  <path class="twinkle-star star-5" d="M1018 32 L1021 39 L1028 42 L1021 45 L1018 52 L1015 45 L1008 42 L1015 39 Z" fill="#fff7b8" />
+                  <path class="twinkle-star star-6" d="M1110 24 L1112 29 L1117 31 L1112 33 L1110 38 L1108 33 L1103 31 L1108 29 Z" fill="#dff4ff" />
+                  <path class="twinkle-star star-7" d="M1248 40 L1251 47 L1258 50 L1251 53 L1248 60 L1245 53 L1238 50 L1245 47 Z" fill="#fff7b8" />
+                  <circle class="twinkle-star star-2" cx="462" cy="68" r="2.6" fill="#fff7b8" />
+                  <circle class="twinkle-star star-5" cx="1290" cy="24" r="2.6" fill="#ffffff" />
+                  <circle class="twinkle-star star-3" cx="62" cy="78" r="2.4" fill="#dff4ff" />
+                </g>
+
+                <!-- 2. Spinning Wind Turbine Blades (locked directly onto the 2 hill towers!) -->
+                <g transform="translate(971 80)" aria-hidden="true">
+                  <g class="turbine-rotor turbine-rotor-1">
+                    <g transform="rotate(0)">
+                      <path d="M-4 -4 L-6 -50 C-6 -56 6 -56 6 -50 L4 -4 Z" fill="#ffffff" stroke="#5b7a8c" stroke-width="2.5" stroke-linejoin="round" />
+                      <path d="M-5.5 -44 L-5.8 -50 C-5.8 -55 5.8 -55 5.8 -50 L5.5 -44 Z" fill="#ef5b47" />
+                    </g>
+                    <g transform="rotate(120)">
+                      <path d="M-4 -4 L-6 -50 C-6 -56 6 -56 6 -50 L4 -4 Z" fill="#ffffff" stroke="#5b7a8c" stroke-width="2.5" stroke-linejoin="round" />
+                      <path d="M-5.5 -44 L-5.8 -50 C-5.8 -55 5.8 -55 5.8 -50 L5.5 -44 Z" fill="#ef5b47" />
+                    </g>
+                    <g transform="rotate(240)">
+                      <path d="M-4 -4 L-6 -50 C-6 -56 6 -56 6 -50 L4 -4 Z" fill="#ffffff" stroke="#5b7a8c" stroke-width="2.5" stroke-linejoin="round" />
+                      <path d="M-5.5 -44 L-5.8 -50 C-5.8 -55 5.8 -55 5.8 -50 L5.5 -44 Z" fill="#ef5b47" />
+                    </g>
+                    <circle cx="0" cy="0" r="7.5" fill="#e6f2f8" stroke="#5b7a8c" stroke-width="2.5" />
+                  </g>
+                </g>
+
+                <g transform="translate(1055 105) scale(0.82)" aria-hidden="true">
+                  <g class="turbine-rotor turbine-rotor-2">
+                    <g transform="rotate(35)">
+                      <path d="M-4 -4 L-6 -50 C-6 -56 6 -56 6 -50 L4 -4 Z" fill="#ffffff" stroke="#5b7a8c" stroke-width="2.6" stroke-linejoin="round" />
+                      <path d="M-5.5 -44 L-5.8 -50 C-5.8 -55 5.8 -55 5.8 -50 L5.5 -44 Z" fill="#ef5b47" />
+                    </g>
+                    <g transform="rotate(155)">
+                      <path d="M-4 -4 L-6 -50 C-6 -56 6 -56 6 -50 L4 -4 Z" fill="#ffffff" stroke="#5b7a8c" stroke-width="2.6" stroke-linejoin="round" />
+                      <path d="M-5.5 -44 L-5.8 -50 C-5.8 -55 5.8 -55 5.8 -50 L5.5 -44 Z" fill="#ef5b47" />
+                    </g>
+                    <g transform="rotate(275)">
+                      <path d="M-4 -4 L-6 -50 C-6 -56 6 -56 6 -50 L4 -4 Z" fill="#ffffff" stroke="#5b7a8c" stroke-width="2.6" stroke-linejoin="round" />
+                      <path d="M-5.5 -44 L-5.8 -50 C-5.8 -55 5.8 -55 5.8 -50 L5.5 -44 Z" fill="#ef5b47" />
+                    </g>
+                    <circle cx="0" cy="0" r="7.5" fill="#e6f2f8" stroke="#5b7a8c" stroke-width="2.6" />
+                  </g>
+                </g>
+
+                <!-- 3. Floating Interactive Hot Air Balloon (click for burner boost!) -->
+                <g transform="translate(256 68)">
+                  <g class="balloon-float" id="hot-air-balloon" role="button" tabindex="0" aria-label="Hot air balloon — click to boost">
+                    <!-- Ropes & Wicker Basket -->
+                    <line x1="-10" y1="24" x2="-7" y2="39" stroke="#5c3515" stroke-width="2.5" />
+                    <line x1="10" y1="24" x2="7" y2="39" stroke="#5c3515" stroke-width="2.5" />
+                    <!-- Burner Flame (brightens on click!) -->
+                    <path class="balloon-burner" d="M-5 29 Q0 16 5 29 Z" fill="#ffae2b" stroke="#ff5e1a" stroke-width="1.5" />
+                    <rect x="-11" y="38" width="22" height="15" rx="4" fill="#c98541" stroke="#5c3515" stroke-width="2.8" />
+                    <line x1="-11" y1="45" x2="11" y2="45" stroke="#8a5220" stroke-width="2" />
+                    <!-- Striped Balloon Envelope -->
+                    <path
+                      d="M0 -42 C25 -42 38 -24 35 -4 C33 11 19 20 13 26 L-13 26 C-19 20 -33 11 -35 -4 C-38 -24 -25 -42 0 -42 Z"
+                      fill="#f04d3e"
+                      stroke="#591c15"
+                      stroke-width="3.2"
+                    />
+                    <!-- White Center Stripes -->
+                    <path
+                      d="M0 -42 C13 -42 20 -22 18 -3 C16 11 10 20 7 26 L-7 26 C-10 20 -16 11 -18 -3 C-20 -22 -13 -42 0 -42 Z"
+                      fill="#fffdf5"
+                      stroke="#591c15"
+                      stroke-width="2.4"
+                    />
+                    <path
+                      d="M0 -42 C5 -42 8 -22 7 -3 C6 11 4 20 3 26 L-3 26 C-4 20 -6 11 -7 -3 C-8 -22 -5 -42 0 -42 Z"
+                      fill="#f04d3e"
+                    />
+                    <!-- Gold Collar & Gloss -->
+                    <rect x="-14" y="22" width="28" height="6" rx="3" fill="#ffd24c" stroke="#591c15" stroke-width="2.4" />
+                    <ellipse cx="-16" cy="-16" rx="5" ry="12" transform="rotate(-18 -16 -16)" fill="#ffffff" opacity="0.45" />
+                  </g>
+                </g>
+
+                <!-- 4. Soaring Charizard across the mountain sky (clickable!) -->
+                <g transform="translate(740 128)">
+                  <g class="charizard-soar pokemon-sprite" data-poke-msg="Roar! 🔥" role="button" tabindex="0" aria-label="Charizard — click to cheer">
+                    <g class="charizard-flip">
+                      <!-- Back Wing -->
+                      <path class="chari-wing-back" d="M-2 -6 C-16 -28 -36 -26 -42 -10 C-30 -6 -16 -2 -4 2 Z" fill="#188c8c" stroke="#3b1d0c" stroke-width="2.2" stroke-linejoin="round" />
+                      <!-- Tail & Glowing Flame -->
+                      <path d="M-12 6 C-26 12 -38 8 -44 -2" fill="none" stroke="#f07824" stroke-width="6.5" stroke-linecap="round" />
+                      <path d="M-12 6 C-26 12 -38 8 -44 -2" fill="none" stroke="#59220a" stroke-width="1.6" stroke-linecap="round" />
+                      <path class="chari-tail-flame" d="M-44 -1 C-50 -10 -46 -18 -40 -14 C-39 -21 -32 -14 -37 -4 Z" fill="#ffcf33" stroke="#e04819" stroke-width="1.8" />
+                      <!-- Orange Body & Cream Belly -->
+                      <ellipse cx="-2" cy="4" rx="16" ry="11" fill="#f58229" stroke="#59220a" stroke-width="2.4" />
+                      <ellipse cx="2" cy="7" rx="10" ry="6.5" fill="#ffe6a3" />
+                      <!-- Neck, Head & Horns -->
+                      <path d="M9 -2 C16 -10 24 -10 29 -5 C31 -2 28 3 22 3 L11 4 Z" fill="#f58229" stroke="#59220a" stroke-width="2.2" stroke-linejoin="round" />
+                      <path d="M16 -8 L12 -18 L20 -11 Z" fill="#f58229" stroke="#59220a" stroke-width="1.8" />
+                      <path d="M21 -8 L21 -17 L25 -9 Z" fill="#f58229" stroke="#59220a" stroke-width="1.8" />
+                      <circle cx="23" cy="-4" r="1.5" fill="#1a1a1a" />
+                      <!-- Front Wing (teal inner membrane + orange ridge) -->
+                      <path class="chari-wing-front" d="M2 -2 C-8 -30 -34 -34 -44 -14 C-31 -14 -20 -8 -12 -2 C-6 -4 0 -2 2 -2 Z" fill="#20a8a3" stroke="#59220a" stroke-width="2.4" stroke-linejoin="round" />
+                      <path class="chari-wing-front" d="M2 -2 C-8 -26 -30 -31 -43 -15" fill="none" stroke="#f58229" stroke-width="3.2" stroke-linecap="round" />
+                    </g>
+                  </g>
+                </g>
+              </g>
+
+              <!-- GROUND PROPS LAYER: Gliding Swan, Crackling Campfire & Spinning Self-Leveling Ferris Wheel -->
+              <g id="world-props-layer" aria-hidden="true">
+                <!-- 4. Gliding White Swan & Expanding Ripples on the Turquoise Pond -->
+                <g transform="translate(804 438)">
+                  <g class="swan-swim">
+                    <!-- Gentle Water Ripples -->
+                    <ellipse class="swan-ripple" cx="0" cy="12" rx="28" ry="8" fill="none" stroke="#ffffff" stroke-width="2.2" opacity="0.7" />
+                    <ellipse class="swan-ripple swan-ripple-2" cx="0" cy="12" rx="18" ry="5" fill="none" stroke="#c8f6ff" stroke-width="1.8" opacity="0.6" />
+                    <!-- Swan Body (flipped gracefully by JS/CSS along swim path) -->
+                    <g class="swan-body-flip" id="swan-flip">
+                      <ellipse cx="2" cy="10" rx="21" ry="6" fill="#1da8d6" opacity="0.35" />
+                      <!-- Feathered Body -->
+                      <path
+                        d="M-19 5 C-19 -6 -6 -10 8 -8 C18 -7 25 -1 27 -7 C28 3 21 12 6 12 L-10 12 C-16 12 -19 9 -19 5 Z"
+                        fill="#ffffff"
+                        stroke="#255469"
+                        stroke-width="2.6"
+                        stroke-linejoin="round"
+                      />
+                      <!-- Wing Detail -->
+                      <path d="M-4 -2 C5 -5 14 -3 17 3 C10 6 1 6 -4 3 Z" fill="#eef9ff" stroke="#7fb3c7" stroke-width="2" />
+                      <!-- Graceful S-Curved Neck & Head -->
+                      <path
+                        d="M-14 4 C-18 -6 -19 -17 -13 -22 C-9 -25 -3 -24 -2 -19 C-2 -16 -5 -14 -8 -15 C-10 -15 -11 -11 -9 -4"
+                        fill="#ffffff"
+                        stroke="#255469"
+                        stroke-width="2.6"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      />
+                      <!-- Head & Orange Beak -->
+                      <circle cx="-10" cy="-21" r="6" fill="#ffffff" stroke="#255469" stroke-width="2.4" />
+                      <path d="M-15 -22 L-22 -19 L-15 -17 Z" fill="#ff942e" stroke="#6e3107" stroke-width="1.8" stroke-linejoin="round" />
+                      <circle cx="-11.5" cy="-22" r="1.4" fill="#1a3440" />
+                    </g>
+                  </g>
+                </g>
+
+                <!-- 5. Crackling Campfire Flames & Rising Embers at Enchanted Campsite -->
+                <g transform="translate(245 572)">
+                  <circle class="ambient-fire-glow" cx="0" cy="-12" r="36" fill="#ff9e2c" opacity="0.34" />
+                  <!-- Outer Red-Orange Dancing Flame -->
+                  <g class="flame-outer">
+                    <path
+                      d="M-18 4 C-22 -12 -10 -22 -6 -36 C-1 -28 2 -40 4 -44 C10 -30 22 -20 18 -2 C17 5 10 8 0 8 C-10 8 -16 7 -18 4 Z"
+                      fill="#ff6a1a"
+                      stroke="#7a2408"
+                      stroke-width="2.5"
+                      stroke-linejoin="round"
+                    />
+                  </g>
+                  <!-- Middle Warm Amber Flame -->
+                  <g class="flame-mid">
+                    <path
+                      d="M-12 5 C-14 -7 -6 -16 -2 -27 C3 -19 7 -28 8 -30 C12 -19 14 -10 11 2 C9 6 4 7 0 7 C-6 7 -11 7 -12 5 Z"
+                      fill="#ffb422"
+                    />
+                  </g>
+                  <!-- Bright Golden Core -->
+                  <g class="flame-core">
+                    <path d="M-6 5 C-7 -2 -2 -10 1 -16 C5 -9 8 -3 6 4 C4 6 0 7 -6 5 Z" fill="#fff27a" />
+                  </g>
+                  <!-- Rising Glowing Embers -->
+                  <circle class="fire-ember ember-1" cx="-6" cy="-24" r="2.6" fill="#ffe66d" />
+                  <circle class="fire-ember ember-2" cx="7" cy="-28" r="2.2" fill="#ffaa33" />
+                  <circle class="fire-ember ember-3" cx="0" cy="-34" r="2.4" fill="#fff099" />
+                </g>
+
+                <!-- 6. Spinning 8-Cabin Self-Leveling Rainbow Ferris Wheel (Stop 8 Art Plaza!) -->
+                <g transform="translate(262 712)">
+                  <!-- Static A-Frame Support Legs & Base Platform (sitting neatly behind the white picket fence!) -->
+                  <path d="M-40 100 L-8 4 L8 4 L40 100" fill="none" stroke="#f5eee0" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" />
+                  <path d="M-40 100 L-8 4 L8 4 L40 100" fill="none" stroke="#6c4d3b" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+                  <line x1="-28" y1="62" x2="28" y2="62" stroke="#6c4d3b" stroke-width="5" stroke-linecap="round" />
+                  <ellipse cx="0" cy="102" rx="54" ry="12" fill="#f06e58" stroke="#6c2c20" stroke-width="3.2" />
+                  <ellipse cx="0" cy="99" rx="44" ry="8" fill="#ff947a" />
+
+                  <!-- Rotating Wheel & Spokes + Self-Leveling Counter-Rotating Rainbow Cabins -->
+                  <g class="ferris-wheel-rotor">
+                    <!-- Spokes -->
+                    <g stroke="#fff6e0" stroke-width="4.5">
+                      <line x1="0" y1="-78" x2="0" y2="78" />
+                      <line x1="-78" y1="0" x2="78" y2="0" />
+                      <line x1="-55" y1="-55" x2="55" y2="55" />
+                      <line x1="55" y1="-55" x2="-55" y2="55" />
+                    </g>
+                    <!-- Inner & Outer Rim Rings -->
+                    <circle cx="0" cy="0" r="56" fill="none" stroke="#ffd24c" stroke-width="5.5" />
+                    <circle cx="0" cy="0" r="78" fill="none" stroke="#803728" stroke-width="11" />
+                    <circle cx="0" cy="0" r="78" fill="none" stroke="#ff7e5f" stroke-width="6.5" />
+
+                    <!-- 8 Colorful Hanging Cabins (each counter-rotates so riders stay 100% upright!) -->
+                    <!-- Cabin 1 (Top - Red) -->
+                    <g transform="translate(0 -78)">
+                      <g class="ferris-cabin-level">
+                        <line x1="0" y1="0" x2="0" y2="9" stroke="#5e3616" stroke-width="2.8" />
+                        <rect x="-14" y="8" width="28" height="22" rx="7" fill="#ef5350" stroke="#591c15" stroke-width="2.6" />
+                        <rect x="-10" y="12" width="20" height="9" rx="3" fill="#d9f6ff" stroke="#591c15" stroke-width="1.8" />
+                      </g>
+                    </g>
+                    <!-- Cabin 2 (Top-Right - Yellow) -->
+                    <g transform="translate(55 -55)">
+                      <g class="ferris-cabin-level">
+                        <line x1="0" y1="0" x2="0" y2="9" stroke="#5e3616" stroke-width="2.8" />
+                        <rect x="-14" y="8" width="28" height="22" rx="7" fill="#ffd23f" stroke="#6b440d" stroke-width="2.6" />
+                        <rect x="-10" y="12" width="20" height="9" rx="3" fill="#d9f6ff" stroke="#6b440d" stroke-width="1.8" />
+                      </g>
+                    </g>
+                    <!-- Cabin 3 (Right - Coral Orange) -->
+                    <g transform="translate(78 0)">
+                      <g class="ferris-cabin-level">
+                        <line x1="0" y1="0" x2="0" y2="9" stroke="#5e3616" stroke-width="2.8" />
+                        <rect x="-14" y="8" width="28" height="22" rx="7" fill="#ff8c42" stroke="#6e2e0b" stroke-width="2.6" />
+                        <rect x="-10" y="12" width="20" height="9" rx="3" fill="#d9f6ff" stroke="#6e2e0b" stroke-width="1.8" />
+                      </g>
+                    </g>
+                    <!-- Cabin 4 (Bottom-Right - Purple) -->
+                    <g transform="translate(55 55)">
+                      <g class="ferris-cabin-level">
+                        <line x1="0" y1="0" x2="0" y2="9" stroke="#5e3616" stroke-width="2.8" />
+                        <rect x="-14" y="8" width="28" height="22" rx="7" fill="#9b5de5" stroke="#3c1b66" stroke-width="2.6" />
+                        <rect x="-10" y="12" width="20" height="9" rx="3" fill="#d9f6ff" stroke="#3c1b66" stroke-width="1.8" />
+                      </g>
+                    </g>
+                    <!-- Cabin 5 (Bottom - Gold) -->
+                    <g transform="translate(0 78)">
+                      <g class="ferris-cabin-level">
+                        <line x1="0" y1="0" x2="0" y2="9" stroke="#5e3616" stroke-width="2.8" />
+                        <rect x="-14" y="8" width="28" height="22" rx="7" fill="#f7c844" stroke="#6b440d" stroke-width="2.6" />
+                        <rect x="-10" y="12" width="20" height="9" rx="3" fill="#d9f6ff" stroke="#6b440d" stroke-width="1.8" />
+                      </g>
+                    </g>
+                    <!-- Cabin 6 (Bottom-Left - Pink) -->
+                    <g transform="translate(-55 55)">
+                      <g class="ferris-cabin-level">
+                        <line x1="0" y1="0" x2="0" y2="9" stroke="#5e3616" stroke-width="2.8" />
+                        <rect x="-14" y="8" width="28" height="22" rx="7" fill="#f15bb5" stroke="#6b184b" stroke-width="2.6" />
+                        <rect x="-10" y="12" width="20" height="9" rx="3" fill="#d9f6ff" stroke="#6b184b" stroke-width="1.8" />
+                      </g>
+                    </g>
+                    <!-- Cabin 7 (Left - Sky Blue) -->
+                    <g transform="translate(-78 0)">
+                      <g class="ferris-cabin-level">
+                        <line x1="0" y1="0" x2="0" y2="9" stroke="#5e3616" stroke-width="2.8" />
+                        <rect x="-14" y="8" width="28" height="22" rx="7" fill="#38b6ff" stroke="#134d73" stroke-width="2.6" />
+                        <rect x="-10" y="12" width="20" height="9" rx="3" fill="#d9f6ff" stroke="#134d73" stroke-width="1.8" />
+                      </g>
+                    </g>
+                    <!-- Cabin 8 (Top-Left - Teal Green) -->
+                    <g transform="translate(-55 -55)">
+                      <g class="ferris-cabin-level">
+                        <line x1="0" y1="0" x2="0" y2="9" stroke="#5e3616" stroke-width="2.8" />
+                        <rect x="-14" y="8" width="28" height="22" rx="7" fill="#2ec4b6" stroke="#0d524c" stroke-width="2.6" />
+                        <rect x="-10" y="12" width="20" height="9" rx="3" fill="#d9f6ff" stroke="#0d524c" stroke-width="1.8" />
+                      </g>
+                    </g>
+
+                    <!-- Center Star Hub -->
+                    <circle cx="0" cy="0" r="21" fill="#ff6b4a" stroke="#6e2414" stroke-width="3.5" />
+                    <path d="M0 -13 L3.6 -4.5 L12.5 -4.2 L5.5 1.4 L8 10 L0 5 L-8 10 L-5.5 1.4 L-12.5 -4.2 L-3.6 -4.5 Z" fill="#fff07c" stroke="#8a4f0c" stroke-width="1.4" />
+                  </g>
+                </g>
+
+                <!-- 7. SUBTLE FLOWING BREEZE RIBBONS & FLUTTERING LEAVES -->
+                <g id="world-wind-layer" aria-hidden="true">
+                  <path
+                    class="wind-gust wind-gust-1"
+                    d="M120 262 Q280 236 440 264 T760 250 C810 242 820 218 794 214 C774 211 768 228 784 235"
+                    fill="none"
+                    stroke="#ffffff"
+                    stroke-width="3.8"
+                    stroke-linecap="round"
+                    opacity="0.58"
+                  />
+                  <path
+                    class="wind-gust wind-gust-2"
+                    d="M210 538 Q390 506 580 536 T960 518 C1012 508 1020 484 994 480 C974 477 968 494 984 502"
+                    fill="none"
+                    stroke="#f0fff4"
+                    stroke-width="3.6"
+                    stroke-linecap="round"
+                    opacity="0.55"
+                  />
+                  <path
+                    class="wind-gust wind-gust-4"
+                    d="M780 124 Q960 98 1130 122 C1176 128 1196 106 1172 96 C1154 89 1144 106 1160 114"
+                    fill="none"
+                    stroke="#e8f9ff"
+                    stroke-width="3.2"
+                    stroke-linecap="round"
+                    opacity="0.62"
+                  />
+                  <g transform="translate(140 290)">
+                    <path class="wind-leaf leaf-1" d="M-6 0 C-2 -5 4 -5 7 0 C4 5 -2 5 -6 0 Z" fill="#7be043" stroke="#22661c" stroke-width="1.3" />
+                  </g>
+                  <g transform="translate(720 520)">
+                    <path class="wind-leaf leaf-3" d="M-6 0 C-2 -5 4 -5 7 0 C4 5 -2 5 -6 0 Z" fill="#ff9cc2" stroke="#a63c68" stroke-width="1.3" />
+                  </g>
+                  <g transform="translate(560 800)">
+                    <path class="wind-leaf leaf-6" d="M-6 0 C-2 -5 4 -5 7 0 C4 5 -2 5 -6 0 Z" fill="#ffb3d9" stroke="#9c3866" stroke-width="1.3" />
+                  </g>
+                  <g transform="translate(1160 750)">
+                    <path class="wind-leaf leaf-7" d="M-6 0 C-2 -5 4 -5 7 0 C4 5 -2 5 -6 0 Z" fill="#89e645" stroke="#22661c" stroke-width="1.3" />
+                  </g>
+                </g>
+              </g>
+
+              <!-- ============================================================
+                   MOVING SHEEP, STATION CIVILIANS, KIDS PLAYING & POKÉMON
+                   ============================================================ -->
+              <g id="world-living-town">
+                <!-- MOVING GRAZING SHEEP ON THE SUNNY HILL -->
+                <g transform="translate(866 196)" aria-hidden="true">
+                  <g class="sheep-roam sheep-roam-1">
+                    <g class="sheep-flip-1">
+                      <ellipse cx="0" cy="14" rx="18" ry="5" fill="#5da626" opacity="0.4" />
+                      <rect x="-12" y="6" width="4" height="10" rx="2" fill="#3a2a22" />
+                      <rect x="-4" y="6" width="4" height="10" rx="2" fill="#3a2a22" />
+                      <rect x="6" y="6" width="4" height="10" rx="2" fill="#3a2a22" />
+                      <rect x="12" y="6" width="4" height="10" rx="2" fill="#3a2a22" />
+                      <path d="M-17 4 C-22 -4 -16 -14 -8 -13 C-4 -19 8 -19 12 -13 C20 -14 24 -4 19 4 C20 10 12 12 4 10 C-2 12 -12 12 -17 4 Z" fill="#fffdf7" stroke="#473a32" stroke-width="2.4" />
+                      <g class="sheep-head-graze">
+                        <ellipse cx="-16" cy="-2" rx="8.5" ry="7.5" fill="#3d3029" stroke="#221914" stroke-width="2" />
+                        <ellipse cx="-22" cy="-5" rx="4.5" ry="2.4" transform="rotate(-24 -22 -5)" fill="#3d3029" />
+                        <circle cx="-18.5" cy="-3" r="1.4" fill="#ffffff" />
+                        <circle cx="-14" cy="-3" r="1.4" fill="#ffffff" />
+                      </g>
+                    </g>
+                  </g>
+                </g>
+
+                <g transform="translate(926 184) scale(0.88)" aria-hidden="true">
+                  <g class="sheep-roam sheep-roam-2">
+                    <g class="sheep-flip-2">
+                      <ellipse cx="0" cy="14" rx="18" ry="5" fill="#5da626" opacity="0.4" />
+                      <rect x="-12" y="6" width="4" height="10" rx="2" fill="#3a2a22" />
+                      <rect x="-4" y="6" width="4" height="10" rx="2" fill="#3a2a22" />
+                      <rect x="6" y="6" width="4" height="10" rx="2" fill="#3a2a22" />
+                      <rect x="12" y="6" width="4" height="10" rx="2" fill="#3a2a22" />
+                      <path d="M-17 4 C-22 -4 -16 -14 -8 -13 C-4 -19 8 -19 12 -13 C20 -14 24 -4 19 4 C20 10 12 12 4 10 C-2 12 -12 12 -17 4 Z" fill="#fffdf7" stroke="#473a32" stroke-width="2.4" />
+                      <g class="sheep-head-graze graze-delay">
+                        <ellipse cx="-16" cy="-2" rx="8.5" ry="7.5" fill="#3d3029" stroke="#221914" stroke-width="2" />
+                        <ellipse cx="-22" cy="-5" rx="4.5" ry="2.4" transform="rotate(-24 -22 -5)" fill="#3d3029" />
+                        <circle cx="-18.5" cy="-3" r="1.4" fill="#ffffff" />
+                        <circle cx="-14" cy="-3" r="1.4" fill="#ffffff" />
+                      </g>
+                    </g>
+                  </g>
+                </g>
+
+                <!-- KIDS PLAYING SOCCER ON THE FITNESS PITCH (Stop 5) -->
+                <g aria-hidden="true">
+                  <!-- Kid 1 (Red Jersey) -->
+                  <g transform="translate(886 638)">
+                    <g class="kid-play-a">
+                      <ellipse cx="0" cy="16" rx="9" ry="3.5" fill="#1e6b1e" opacity="0.35" />
+                      <rect x="-5" y="7" width="4" height="9" rx="2" fill="#2c3e50" />
+                      <rect x="1" y="7" width="4" height="9" rx="2" fill="#2c3e50" />
+                      <rect x="-7" y="-5" width="14" height="14" rx="5" fill="#ef5350" stroke="#4a1715" stroke-width="2" />
+                      <circle cx="0" cy="-12" r="7.5" fill="#ffd2ac" stroke="#4a2c1a" stroke-width="2" />
+                      <path d="M-7.5 -13 Q0 -23 7.5 -13 Z" fill="#3d2618" />
+                      <circle cx="2" cy="-12" r="1.1" fill="#221610" />
+                      <circle cx="5" cy="-12" r="1.1" fill="#221610" />
+                    </g>
+                  </g>
+
+                  <!-- Animated Bouncing Soccer Ball passing between the two kids! -->
+                  <g transform="translate(934 646)">
+                    <g class="soccer-ball-pass">
+                      <circle cx="0" cy="0" r="6" fill="#ffffff" stroke="#1e293b" stroke-width="2" />
+                      <polygon points="0,-3 2.5,-1 1.5,2 -1.5,2 -2.5,-1" fill="#1e293b" />
+                    </g>
+                  </g>
+
+                  <!-- Kid 2 (Sky Blue Jersey) -->
+                  <g transform="translate(982 642)">
+                    <g class="kid-play-b">
+                      <ellipse cx="0" cy="16" rx="9" ry="3.5" fill="#1e6b1e" opacity="0.35" />
+                      <rect x="-5" y="7" width="4" height="9" rx="2" fill="#2c3e50" />
+                      <rect x="1" y="7" width="4" height="9" rx="2" fill="#2c3e50" />
+                      <rect x="-7" y="-5" width="14" height="14" rx="5" fill="#29b6f6" stroke="#104463" stroke-width="2" />
+                      <circle cx="0" cy="-12" r="7.5" fill="#ffcca3" stroke="#4a2c1a" stroke-width="2" />
+                      <path d="M-7.5 -13 Q0 -23 7.5 -13 Z" fill="#5e361c" />
+                      <circle cx="-5" cy="-12" r="1.1" fill="#221610" />
+                      <circle cx="-2" cy="-12" r="1.1" fill="#221610" />
+                    </g>
+                  </g>
+
+                  <!-- STATION WORKERS & TOWN CIVILIANS -->
+                  <!-- 1. Studio Photographer working beside Photo Studio tripod (Stop 1) -->
+                  <g transform="translate(208 378)">
+                    <g class="civ-bob">
+                      <ellipse cx="0" cy="16" rx="9" ry="3.5" fill="#4f8f26" opacity="0.35" />
+                      <rect x="-5" y="7" width="4" height="9" rx="2" fill="#34495e" />
+                      <rect x="1" y="7" width="4" height="9" rx="2" fill="#34495e" />
+                      <rect x="-8" y="-6" width="16" height="15" rx="5" fill="#26a69a" stroke="#104645" stroke-width="2" />
+                      <circle cx="0" cy="-13" r="8" fill="#ffd2ac" stroke="#4a2c1a" stroke-width="2" />
+                      <path d="M-8 -15 Q0 -23 11 -16 L-8 -15 Z" fill="#1565c0" stroke="#0d3c75" stroke-width="1.6" />
+                      <!-- Camera Flash Sparkle! -->
+                      <path class="camera-flash" d="M26 -14 L29 -8 L35 -5 L29 -2 L26 4 L23 -2 L17 -5 L23 -8 Z" fill="#fff59d" stroke="#f59e0b" stroke-width="1.2" />
+                    </g>
+                  </g>
+
+                  <!-- 2. Film Crew Director working at Star Station Stage (Stop 2) -->
+                  <g transform="translate(550 384)">
+                    <g class="civ-bob civ-delay-1">
+                      <ellipse cx="0" cy="16" rx="9" ry="3.5" fill="#4f8f26" opacity="0.35" />
+                      <rect x="-5" y="7" width="4" height="9" rx="2" fill="#2c3e50" />
+                      <rect x="1" y="7" width="4" height="9" rx="2" fill="#2c3e50" />
+                      <rect x="-8" y="-6" width="16" height="15" rx="5" fill="#ffca28" stroke="#6e4709" stroke-width="2" />
+                      <circle cx="0" cy="-13" r="8" fill="#ffcca3" stroke="#4a2c1a" stroke-width="2" />
+                      <path d="M-8 -14 Q0 -23 8 -14 Z" fill="#263238" />
+                      <!-- Mini Megaphone -->
+                      <path d="M7 -5 L17 -10 L17 0 Z" fill="#ef5350" stroke="#591c15" stroke-width="1.6" stroke-linejoin="round" />
+                    </g>
+                  </g>
+
+                  <!-- 3. Cozy Campers roasting marshmallows at Campsite (Stop 3) -->
+                  <g transform="translate(198 574)">
+                    <g class="civ-sway">
+                      <rect x="-7" y="-5" width="14" height="14" rx="5" fill="#fb8c00" stroke="#6e3604" stroke-width="2" />
+                      <circle cx="0" cy="-12" r="7.5" fill="#ffd2ac" stroke="#4a2c1a" stroke-width="2" />
+                      <path d="M-7.5 -13 Q0 -22 7.5 -13 Z" fill="#4e342e" />
+                      <!-- Marshmallow Stick reaching toward fire -->
+                      <line x1="6" y1="0" x2="26" y2="-6" stroke="#6d4c41" stroke-width="2" stroke-linecap="round" />
+                      <circle cx="27" cy="-6.5" r="2.8" fill="#ffffff" stroke="#a1887f" stroke-width="1.2" />
+                    </g>
+                  </g>
+
+                  <!-- 4. School Students strolling along the Schoolhouse Front Walkway (Stop 4) -->
+                  <g transform="translate(460 698)">
+                    <g class="walk-school-hallway">
+                      <g class="walk-step-bob">
+                        <ellipse cx="0" cy="15" rx="8" ry="3" fill="#8d8b6b" opacity="0.34" />
+                        <rect class="leg-l" x="-4.5" y="6" width="3.8" height="8.5" rx="2" fill="#37474f" />
+                        <rect class="leg-r" x="0.8" y="6" width="3.8" height="8.5" rx="2" fill="#37474f" />
+                        <rect x="-7" y="-5" width="14" height="13" rx="5" fill="#42a5f5" stroke="#134573" stroke-width="2" />
+                        <rect x="-9.5" y="-3" width="4" height="9" rx="2" fill="#ffca28" stroke="#6e4709" stroke-width="1.4" />
+                        <circle cx="0" cy="-12" r="7.2" fill="#ffcca3" stroke="#4a2c1a" stroke-width="2" />
+                        <path d="M-7.5 -13 Q0 -22 7.5 -13 Z" fill="#212121" />
+                      </g>
+                    </g>
+                  </g>
+
+                  <!-- 4B. DATING COUPLE #1 — Holding hands strolling the Pond & Garden Walkway! -->
+                  <g transform="translate(525 426)">
+                    <g class="walk-couple-pond">
+                      <g class="walk-step-bob">
+                        <!-- Floating Pink Love Heart! -->
+                        <path class="couple-heart" d="M0 -30 C-3 -35 -10 -34 -10 -28 C-10 -23 -3 -19 0 -16 C3 -19 10 -23 10 -28 C10 -34 3 -35 0 -30 Z" fill="#ff5c8a" stroke="#7d193a" stroke-width="1.4" />
+                        <!-- Partner A (Mint Hoodie) -->
+                        <g transform="translate(-10 0)">
+                          <ellipse cx="0" cy="15" rx="8" ry="3" fill="#6f8c46" opacity="0.32" />
+                          <rect class="leg-l" x="-4.2" y="6" width="3.6" height="8.5" rx="2" fill="#37474f" />
+                          <rect class="leg-r" x="0.6" y="6" width="3.6" height="8.5" rx="2" fill="#37474f" />
+                          <rect x="-6.5" y="-5" width="13" height="13" rx="5" fill="#26a69a" stroke="#0d4a48" stroke-width="2" />
+                          <circle cx="0" cy="-12" r="7" fill="#ffd2ac" stroke="#4a2c1a" stroke-width="2" />
+                          <path d="M-7 -13 Q0 -22 7 -13 Z" fill="#2e2018" />
+                        </g>
+                        <!-- Holding Hands Link -->
+                        <line x1="-3.5" y1="2" x2="3.5" y2="2" stroke="#ffd2ac" stroke-width="3.2" stroke-linecap="round" />
+                        <!-- Partner B (Blush Pink Dress) -->
+                        <g transform="translate(10 1)">
+                          <ellipse cx="0" cy="14" rx="8" ry="3" fill="#6f8c46" opacity="0.32" />
+                          <rect class="leg-r" x="-4.2" y="6" width="3.6" height="8" rx="2" fill="#4e342e" />
+                          <rect class="leg-l" x="0.6" y="6" width="3.6" height="8" rx="2" fill="#4e342e" />
+                          <path d="M-6 -5 L6 -5 L8.5 8 L-8.5 8 Z" fill="#f06292" stroke="#6e1738" stroke-width="2" stroke-linejoin="round" />
+                          <circle cx="0" cy="-12" r="7" fill="#ffcca3" stroke="#4a2c1a" stroke-width="2" />
+                          <path d="M-7.5 -12 Q0 -22 7.5 -12 L8.5 -5 L-8.5 -5 Z" fill="#4e342e" />
+                        </g>
+                      </g>
+                    </g>
+                  </g>
+
+                  <!-- 4C. DATING COUPLE #2 — Romantic walk past the Soccer Benches & Market Promenade! -->
+                  <g transform="translate(836 724)">
+                    <g class="walk-couple-park">
+                      <g class="walk-step-bob walk-bob-delay">
+                        <path class="couple-heart heart-delay" d="M0 -30 C-3 -35 -10 -34 -10 -28 C-10 -23 -3 -19 0 -16 C3 -19 10 -23 10 -28 C10 -34 3 -35 0 -30 Z" fill="#ff6b81" stroke="#7d193a" stroke-width="1.4" />
+                        <!-- Partner A (Cream Jacket) -->
+                        <g transform="translate(-10 0)">
+                          <ellipse cx="0" cy="15" rx="8" ry="3" fill="#6f8c46" opacity="0.32" />
+                          <rect class="leg-l" x="-4.2" y="6" width="3.6" height="8.5" rx="2" fill="#2c3e50" />
+                          <rect class="leg-r" x="0.6" y="6" width="3.6" height="8.5" rx="2" fill="#2c3e50" />
+                          <rect x="-6.5" y="-5" width="13" height="13" rx="5" fill="#5c6bc0" stroke="#1f2966" stroke-width="2" />
+                          <circle cx="0" cy="-12" r="7" fill="#ffcca3" stroke="#4a2c1a" stroke-width="2" />
+                          <path d="M-7 -13 Q0 -22 7 -13 Z" fill="#1f1a17" />
+                        </g>
+                        <line x1="-3.5" y1="2" x2="3.5" y2="2" stroke="#ffd2ac" stroke-width="3.2" stroke-linecap="round" />
+                        <!-- Partner B (Sunny Yellow Top) -->
+                        <g transform="translate(10 1)">
+                          <ellipse cx="0" cy="14" rx="8" ry="3" fill="#6f8c46" opacity="0.32" />
+                          <rect class="leg-r" x="-4.2" y="6" width="3.6" height="8" rx="2" fill="#37474f" />
+                          <rect class="leg-l" x="0.6" y="6" width="3.6" height="8" rx="2" fill="#37474f" />
+                          <path d="M-6 -5 L6 -5 L8 8 L-8 8 Z" fill="#ffd54f" stroke="#7c520a" stroke-width="2" stroke-linejoin="round" />
+                          <circle cx="0" cy="-12" r="7" fill="#ffd2ac" stroke="#4a2c1a" stroke-width="2" />
+                          <path d="M-7.5 -12 Q0 -22 7.5 -12 L8 -6 L-8 -6 Z" fill="#6d4c41" />
+                        </g>
+                      </g>
+                    </g>
+                  </g>
+
+                  <!-- 4D. Pedestrian walking along the West Pathway (Photo Studio -> Campsite -> Ferris Wheel) -->
+                  <g transform="translate(345 404)">
+                    <g class="walk-west-path">
+                      <g class="walk-step-bob">
+                        <ellipse cx="0" cy="15" rx="8" ry="3" fill="#8d8b6b" opacity="0.32" />
+                        <rect class="leg-l" x="-4.2" y="6" width="3.6" height="8.5" rx="2" fill="#37474f" />
+                        <rect class="leg-r" x="0.6" y="6" width="3.6" height="8.5" rx="2" fill="#37474f" />
+                        <rect x="-6.5" y="-5" width="13" height="13" rx="5" fill="#ff7043" stroke="#75250c" stroke-width="2" />
+                        <circle cx="0" cy="-12" r="7" fill="#ffd2ac" stroke="#4a2c1a" stroke-width="2" />
+                        <path d="M-7 -13 Q0 -22 7 -13 Z" fill="#3e2723" />
+                      </g>
+                    </g>
+                  </g>
+
+                  <!-- 4E. Market Visitor strolling in front of the Harbor Fish Stalls -->
+                  <g transform="translate(835 866)">
+                    <g class="walk-market-lane">
+                      <g class="walk-step-bob walk-bob-delay">
+                        <ellipse cx="0" cy="15" rx="8" ry="3" fill="#8d8b6b" opacity="0.34" />
+                        <rect class="leg-l" x="-4.2" y="6" width="3.6" height="8.5" rx="2" fill="#455a64" />
+                        <rect class="leg-r" x="0.6" y="6" width="3.6" height="8.5" rx="2" fill="#455a64" />
+                        <rect x="-6.5" y="-5" width="13" height="13" rx="5" fill="#66bb6a" stroke="#1e5c22" stroke-width="2" />
+                        <circle cx="0" cy="-12" r="7" fill="#ffcca3" stroke="#4a2c1a" stroke-width="2" />
+                        <path d="M-7 -13 Q0 -22 7 -13 Z" fill="#4e342e" />
+                        <rect x="6.5" y="1" width="7.5" height="8.5" rx="2" fill="#ffca28" stroke="#7c520a" stroke-width="1.4" />
+                      </g>
+                    </g>
+                  </g>
+
+                  <!-- 5. Workshop Mechanic working at Tech Garage (Stop 9) -->
+                  <g transform="translate(1168 678)">
+                    <g class="civ-bob civ-delay-2">
+                      <ellipse cx="0" cy="16" rx="9" ry="3.5" fill="#4f8f26" opacity="0.35" />
+                      <rect x="-5" y="7" width="4" height="9" rx="2" fill="#1e3a5f" />
+                      <rect x="1" y="7" width="4" height="9" rx="2" fill="#1e3a5f" />
+                      <rect x="-8" y="-6" width="16" height="15" rx="5" fill="#1e88e5" stroke="#0d3c6e" stroke-width="2" />
+                      <circle cx="0" cy="-13" r="8" fill="#ffd2ac" stroke="#4a2c1a" stroke-width="2" />
+                      <path d="M-8 -15 Q0 -23 10 -16 Z" fill="#ef5350" stroke="#6e1b18" stroke-width="1.6" />
+                      <!-- Shiny Wrench -->
+                      <line class="worker-wave" x1="8" y1="-2" x2="17" y2="-11" stroke="#b0bec5" stroke-width="3.2" stroke-linecap="round" />
+                    </g>
+                  </g>
+
+                  <!-- 6. Harbor Fish Market Vendors working behind both stalls (Stop 10) -->
+                  <g transform="translate(856 802)">
+                    <g class="civ-sway">
+                      <rect x="-7" y="-4" width="14" height="12" rx="4" fill="#2e7d32" stroke="#144018" stroke-width="1.8" />
+                      <rect x="-4.5" y="-2" width="9" height="9" rx="2" fill="#ffffff" />
+                      <circle cx="0" cy="-11" r="7" fill="#ffd2ac" stroke="#4a2c1a" stroke-width="2" />
+                      <path d="M-7 -12 Q0 -20 7 -12 Z" fill="#4e342e" />
+                    </g>
+                  </g>
+                  <g transform="translate(1012 802)">
+                    <g class="civ-sway civ-delay-1">
+                      <rect x="-7" y="-4" width="14" height="12" rx="4" fill="#f9a825" stroke="#6e4707" stroke-width="1.8" />
+                      <rect x="-4.5" y="-2" width="9" height="9" rx="2" fill="#ffffff" />
+                      <circle cx="0" cy="-11" r="7" fill="#ffcca3" stroke="#4a2c1a" stroke-width="2" />
+                      <path d="M-7 -12 Q0 -20 7 -12 Z" fill="#263238" />
+                    </g>
+                  </g>
+
+                  <!-- 7. Shopper strolling outside Creative Design Boutique (Stop 11) -->
+                  <g transform="translate(1152 496)">
+                    <g class="civ-stroll">
+                      <ellipse cx="0" cy="16" rx="9" ry="3.5" fill="#8d8b6b" opacity="0.32" />
+                      <rect x="-5" y="7" width="4" height="9" rx="2" fill="#455a64" />
+                      <rect x="1" y="7" width="4" height="9" rx="2" fill="#455a64" />
+                      <rect x="-7.5" y="-6" width="15" height="14" rx="5" fill="#ab47bc" stroke="#4a145c" stroke-width="2" />
+                      <circle cx="0" cy="-13" r="7.5" fill="#ffd2ac" stroke="#4a2c1a" stroke-width="2" />
+                      <path d="M-8 -13 Q0 -23 8 -13 Z" fill="#5d4037" />
+                      <!-- Sunny Shopping Bag -->
+                      <rect x="7" y="1" width="9" height="10" rx="2" fill="#ffd54f" stroke="#7c520a" stroke-width="1.6" />
+                    </g>
+                  </g>
+
+                  <!-- 8. Cheering Fans waving glowsticks at Pop Concert Stage (Stop 12) -->
+                  <g transform="translate(526 868)">
+                    <g class="kid-hop">
+                      <rect x="-7" y="-5" width="14" height="13" rx="5" fill="#f06292" stroke="#6e1738" stroke-width="2" />
+                      <circle cx="0" cy="-12" r="7" fill="#ffd2ac" stroke="#4a2c1a" stroke-width="2" />
+                      <path d="M-7 -13 Q0 -21 7 -13 Z" fill="#2c1d18" />
+                      <line class="glowstick-wave" x1="8" y1="-2" x2="15" y2="-15" stroke="#ff80ab" stroke-width="3.5" stroke-linecap="round" />
+                    </g>
+                  </g>
+                  <g transform="translate(598 868)">
+                    <g class="kid-hop kid-hop-delay">
+                      <rect x="-7" y="-5" width="14" height="13" rx="5" fill="#26c6da" stroke="#0d5863" stroke-width="2" />
+                      <circle cx="0" cy="-12" r="7" fill="#ffcca3" stroke="#4a2c1a" stroke-width="2" />
+                      <path d="M-7 -13 Q0 -21 7 -13 Z" fill="#4e342e" />
+                      <line class="glowstick-wave" x1="-8" y1="-2" x2="-15" y2="-15" stroke="#80deea" stroke-width="3.5" stroke-linecap="round" />
+                    </g>
+                  </g>
+                </g>
+              </g>
+
+              <!-- Wooden Hanging Banner: TAN'S QUEST LINE (Reference 2 signature) -->
+              <g class="map-banner" filter="url(#sign-shadow)" aria-hidden="true">
+                <rect x="576" y="0" width="14" height="36" rx="4" fill="#7c4b23" stroke="#472811" stroke-width="3" />
+                <rect x="910" y="0" width="14" height="36" rx="4" fill="#7c4b23" stroke="#472811" stroke-width="3" />
+                <!-- Decorative leaves -->
+                <path d="M542 54 C522 42, 518 28, 535 28 C545 28, 550 40, 548 52 Z" fill="#46a33e" stroke="#245c22" stroke-width="3" />
+                <path d="M546 62 C522 66, 514 55, 526 48 C536 44, 546 52, 548 62 Z" fill="#64bd47" stroke="#245c22" stroke-width="3" />
+                <path d="M958 54 C978 42, 982 28, 965 28 C955 28, 950 40, 952 52 Z" fill="#46a33e" stroke="#245c22" stroke-width="3" />
+                <path d="M954 62 C978 66, 986 55, 974 48 C964 44, 954 52, 952 62 Z" fill="#64bd47" stroke="#245c22" stroke-width="3" />
+                <!-- Curved wooden plaque -->
+                <path
+                  d="M548 34 Q750 18 952 34 L946 92 Q750 76 554 92 Z"
+                  fill="url(#wood-grad)"
+                  stroke="#5d3616"
+                  stroke-width="6"
+                  stroke-linejoin="round"
+                />
+                <path
+                  d="M562 43 Q750 29 938 43 L934 83 Q750 69 566 83 Z"
+                  fill="#fae0a8"
+                  fill-opacity="0.35"
+                />
+                <!-- Wood nails -->
+                <circle cx="576" cy="59" r="5" fill="#6b3e1b" />
+                <circle cx="924" cy="59" r="5" fill="#6b3e1b" />
+                <text
+                  x="750"
+                  y="68"
+                  text-anchor="middle"
+                  fill="#3b200c"
+                  font-family="'Fredoka', sans-serif"
+                  font-size="34"
+                  font-weight="700"
+                  letter-spacing="1.5"
+                >
+                  TAN'S QUEST LINE
+                </text>
+              </g>
+
+              <!-- Wooden Track Signposts: SEM 1 & SEM 2 (positioned cleanly on meadow grass beside tracks) -->
+              <g class="track-sign" transform="translate(122 396) scale(0.76)" filter="url(#sign-shadow)" aria-hidden="true">
+                <rect x="-26" y="18" width="10" height="44" rx="3" fill="#8b5528" stroke="#4d2c12" stroke-width="3" />
+                <rect x="16" y="18" width="10" height="44" rx="3" fill="#8b5528" stroke="#4d2c12" stroke-width="3" />
+                <line x1="0" y1="-26" x2="0" y2="-48" stroke="#4d2c12" stroke-width="4" stroke-linecap="round" />
+                <path d="M0 -48 L24 -40 L0 -32 Z" fill="#e6483d" stroke="#7d1f18" stroke-width="2.5" stroke-linejoin="round" />
+                <rect x="-56" y="-26" width="112" height="46" rx="12" fill="url(#wood-grad)" stroke="#5c3515" stroke-width="5" />
+                <text x="0" y="5" text-anchor="middle" fill="#3a1f0b" font-family="'Fredoka', sans-serif" font-size="24" font-weight="700">
+                  SEM 1
+                </text>
+              </g>
+
+              <g class="track-sign" transform="translate(1334 834) scale(0.76)" filter="url(#sign-shadow)" aria-hidden="true">
+                <rect x="-26" y="18" width="10" height="44" rx="3" fill="#8b5528" stroke="#4d2c12" stroke-width="3" />
+                <rect x="16" y="18" width="10" height="44" rx="3" fill="#8b5528" stroke="#4d2c12" stroke-width="3" />
+                <line x1="0" y1="-26" x2="0" y2="-48" stroke="#4d2c12" stroke-width="4" stroke-linecap="round" />
+                <path d="M0 -48 L24 -40 L0 -32 Z" fill="#1aa39a" stroke="#0d5450" stroke-width="2.5" stroke-linejoin="round" />
+                <rect x="-56" y="-26" width="112" height="46" rx="12" fill="url(#wood-grad)" stroke="#5c3515" stroke-width="5" />
+                <text x="0" y="5" text-anchor="middle" fill="#3a1f0b" font-family="'Fredoka', sans-serif" font-size="24" font-weight="700">
+                  SEM 2
+                </text>
+              </g>
+
+              <!-- Exact Calibrated Continuous Railway Loop Path -->
+              <path
+                id="rail-route"
+                class="rail-route"
+                d="M 270 196 C 390 196, 480 282, 680 284 C 880 286, 1000 196, 1165 196 C 1320 196, 1425 320, 1424 460 C 1423 560, 1435 670, 1424 755 C 1410 855, 1320 924, 1140 928 C 940 932, 520 932, 320 922 C 150 912, 84 825, 78 705 C 74 600, 48 510, 48 430 C 48 300, 140 196, 270 196 Z"
+              />
+
+              <!-- Articulated 3-Car Passenger Train (each car tracks the curve independently!) -->
+              <g id="train-sprite" aria-hidden="true">
+                <!-- Dynamic Couplers connecting the 3 cars along curves -->
+                <line id="train-coupler-1" x1="0" y1="0" x2="0" y2="0" stroke="#153c42" stroke-width="5" stroke-linecap="round" />
+                <line id="train-coupler-2" x1="0" y1="0" x2="0" y2="0" stroke="#153c42" stroke-width="5" stroke-linecap="round" />
+
+                <!-- Rear Passenger Carriage (Car 2) -->
+                <g id="train-car-2">
+                  <g id="train-car-2-flip">
+                    <g transform="scale(0.84) translate(-27 -24)">
+                      <rect x="0" y="4" width="54" height="30" rx="8" fill="url(#train-teal)" stroke="#153c42" stroke-width="3.5" />
+                      <rect x="-3" y="0" width="60" height="8" rx="4" fill="#5ce1d6" stroke="#153c42" stroke-width="3" />
+                      <rect x="7" y="11" width="40" height="16" rx="4" fill="#dff8ff" stroke="#153c42" stroke-width="2.5" />
+                      <circle cx="19" cy="20" r="5.5" fill="#ffcca3" stroke="#153c42" stroke-width="2" />
+                      <path d="M13 18 Q19 12 25 18" fill="#5c3620" />
+                      <circle cx="35" cy="20" r="5.5" fill="#ffd2ac" stroke="#153c42" stroke-width="2" />
+                      <path d="M29 18 Q35 12 41 18" fill="#3a251c" />
+                      <rect x="0" y="31" width="54" height="6" rx="2" fill="#f7c844" stroke="#153c42" stroke-width="2.5" />
+                      <circle class="train-wheel" cx="14" cy="40" r="6" fill="#394959" stroke="#ffe17d" stroke-width="2.5" />
+                      <circle class="train-wheel" cx="40" cy="40" r="6" fill="#394959" stroke="#ffe17d" stroke-width="2.5" />
+                    </g>
+                  </g>
+                </g>
+
+                <!-- Middle Passenger Carriage (Car 1) -->
+                <g id="train-car-1">
+                  <g id="train-car-1-flip">
+                    <g transform="scale(0.84) translate(-27 -24)">
+                      <rect x="0" y="4" width="54" height="30" rx="8" fill="url(#train-teal)" stroke="#153c42" stroke-width="3.5" />
+                      <rect x="-3" y="0" width="60" height="8" rx="4" fill="#5ce1d6" stroke="#153c42" stroke-width="3" />
+                      <rect x="7" y="11" width="40" height="16" rx="4" fill="#dff8ff" stroke="#153c42" stroke-width="2.5" />
+                      <circle cx="27" cy="20" r="6" fill="#ffcca3" stroke="#153c42" stroke-width="2" />
+                      <path d="M21 18 Q27 11 33 18" fill="#2c1d18" />
+                      <circle cx="24.5" cy="20" r="1.2" fill="#153c42" />
+                      <circle cx="29.5" cy="20" r="1.2" fill="#153c42" />
+                      <rect x="0" y="31" width="54" height="6" rx="2" fill="#f7c844" stroke="#153c42" stroke-width="2.5" />
+                      <circle class="train-wheel" cx="14" cy="40" r="6" fill="#394959" stroke="#ffe17d" stroke-width="2.5" />
+                      <circle class="train-wheel" cx="40" cy="40" r="6" fill="#394959" stroke="#ffe17d" stroke-width="2.5" />
+                    </g>
+                  </g>
+                </g>
+
+                <!-- Front Steam Locomotive -->
+                <g id="train-loco">
+                  <g id="train-loco-flip">
+                    <g transform="scale(0.84) translate(-29 -28)">
+                      <g class="train-smoke">
+                        <circle class="smoke-puff puff-1" cx="46" cy="-14" r="8" fill="#ffffff" opacity="0.88" />
+                        <circle class="smoke-puff puff-2" cx="26" cy="-24" r="10.5" fill="#ffffff" opacity="0.72" />
+                        <circle class="smoke-puff puff-3" cx="6" cy="-34" r="12" fill="#ffffff" opacity="0.48" />
+                      </g>
+                      <path d="M40 -6 L54 -6 L51 12 L43 12 Z" fill="#175a63" stroke="#153c42" stroke-width="3" stroke-linejoin="round" />
+                      <rect x="38" y="-10" width="18" height="6" rx="2.5" fill="#f7c844" stroke="#153c42" stroke-width="2.5" />
+                      <rect x="0" y="2" width="28" height="38" rx="6" fill="url(#train-teal)" stroke="#153c42" stroke-width="3.5" />
+                      <rect x="-4" y="-2" width="36" height="8" rx="4" fill="#5ce1d6" stroke="#153c42" stroke-width="3" />
+                      <rect x="6" y="10" width="16" height="14" rx="3" fill="#dff8ff" stroke="#153c42" stroke-width="2.5" />
+                      <rect x="25" y="12" width="34" height="25" rx="7" fill="#1aa29c" stroke="#153c42" stroke-width="3.5" />
+                      <!-- Sweeping Warm Golden Headlight Beam (lights up in Sunset & Night!) -->
+                      <polygon class="train-headlight-beam" points="62,21 158,-8 158,52 62,27" fill="url(#golden-aura-grad)" />
+                      <circle cx="60" cy="24" r="5.5" fill="#fff099" stroke="#153c42" stroke-width="2.5" />
+                      <path d="M56 35 L67 43 L54 43 Z" fill="#ef6b4a" stroke="#153c42" stroke-width="2.5" stroke-linejoin="round" />
+                      <rect x="0" y="36" width="58" height="6" rx="2" fill="#f7c844" stroke="#153c42" stroke-width="2.5" />
+                      <circle class="train-wheel" cx="12" cy="45" r="7.5" fill="#394959" stroke="#ffe17d" stroke-width="3" />
+                      <circle class="train-wheel" cx="34" cy="45" r="6.5" fill="#394959" stroke="#ffe17d" stroke-width="2.5" />
+                      <circle class="train-wheel" cx="51" cy="45" r="6" fill="#394959" stroke="#ffe17d" stroke-width="2.5" />
+                    </g>
+                  </g>
+                </g>
+              </g>
+
+              <!-- ============================================================
+                   DAY / SUNSET / NIGHT ATMOSPHERIC LIGHTING & GLOWING LAMPS
+                   ============================================================ -->
+              <g id="world-lighting-layer" aria-hidden="true">
+                <!-- Sunset Warm Golden-Hour Wash -->
+                <rect class="atmosphere-sunset" x="0" y="0" width="1500" height="1000" fill="#ff7b3a" />
+                <!-- Starry Twilight Night Wash -->
+                <rect class="atmosphere-night" x="0" y="0" width="1500" height="1000" fill="#0c1b42" />
+
+                <!-- Glowing Warm Streetlamps, Lanterns, Campfire Glow & Fireflies (appear in Sunset/Night!) -->
+                <g class="night-glow-props">
+                  <!-- 4 Streetlamps along the walkways -->
+                  <circle cx="400" cy="505" r="46" fill="url(#golden-aura-grad)" />
+                  <circle cx="400" cy="505" r="8" fill="#fff9c4" />
+                  <circle cx="392" cy="600" r="46" fill="url(#golden-aura-grad)" />
+                  <circle cx="392" cy="600" r="8" fill="#fff9c4" />
+                  <circle cx="706" cy="800" r="48" fill="url(#golden-aura-grad)" />
+                  <circle cx="706" cy="800" r="8" fill="#fff9c4" />
+                  <circle cx="1110" cy="582" r="46" fill="url(#golden-aura-grad)" />
+                  <circle cx="1110" cy="582" r="8" fill="#fff9c4" />
+
+                  <!-- Star Station Hanging Lanterns -->
+                  <circle cx="442" cy="326" r="34" fill="url(#golden-aura-grad)" />
+                  <circle cx="556" cy="326" r="34" fill="url(#golden-aura-grad)" />
+
+                  <!-- Campsite Fairy String Lights & Warm Campfire Pool -->
+                  <circle cx="245" cy="566" r="82" fill="url(#golden-aura-grad)" />
+                  <circle cx="182" cy="466" r="14" fill="url(#golden-aura-grad)" />
+                  <circle cx="218" cy="464" r="14" fill="url(#golden-aura-grad)" />
+                  <circle cx="256" cy="465" r="14" fill="url(#golden-aura-grad)" />
+                  <circle cx="292" cy="468" r="14" fill="url(#golden-aura-grad)" />
+
+                  <!-- Pop Concert Stage Spotlights & Boutique Windows -->
+                  <ellipse cx="562" cy="820" rx="90" ry="64" fill="url(#golden-aura-grad)" opacity="0.72" />
+                  <ellipse cx="1226" cy="460" rx="88" ry="52" fill="url(#golden-aura-grad)" opacity="0.58" />
+                  <circle cx="586" cy="526" r="26" fill="url(#golden-aura-grad)" opacity="0.75" />
+
+                  <!-- Drifting Golden Fireflies across the Night Meadow -->
+                  <circle class="firefly ff-1" cx="320" cy="640" r="3.4" fill="#fff48f" />
+                  <circle class="firefly ff-2" cx="690" cy="440" r="3.2" fill="#d9ff8f" />
+                  <circle class="firefly ff-3" cx="850" cy="560" r="3.5" fill="#fff48f" />
+                  <circle class="firefly ff-4" cx="1050" cy="340" r="3.2" fill="#d9ff8f" />
+                  <circle class="firefly ff-5" cx="460" cy="790" r="3.4" fill="#fff48f" />
+                  <circle class="firefly ff-6" cx="1160" cy="720" r="3.2" fill="#d9ff8f" />
+                </g>
+              </g>
+
+              <!-- 12 Interactive Landmark Hotspots Layer (populated by railway-map.js) -->
+              <g id="landmark-layer" aria-label="12 clickable portfolio quest landmarks"></g>
+
+              <!-- ============================================================
+                   ANIMATED CLICKABLE POKÉMON SPRITES (above hitboxes so every Pokémon is clickable!)
+                   ============================================================ -->
+              <g id="world-pokemon-layer">
+                <!-- 1. PIKACHU (Sunny Meadow beside Schoolhouse & Picnic Table) -->
+                <g transform="translate(734 730)">
+                  <g class="poke-bounce pokemon-sprite" data-poke-msg="Pika-Pika! ⚡" role="button" tabindex="0" aria-label="Pikachu — click to say hi">
+                    <ellipse cx="0" cy="17" rx="14" ry="4.5" fill="#4d8f24" opacity="0.35" />
+                    <path class="pika-tail" d="M8 8 L17 2 L14 -3 L25 -12 L21 -16 L10 -6 L13 -1 L6 4 Z" fill="#ffd92e" stroke="#6b4706" stroke-width="2" stroke-linejoin="round" />
+                    <ellipse cx="0" cy="5" rx="11.5" ry="12" fill="#ffe135" stroke="#5c3e08" stroke-width="2.4" />
+                    <circle cx="0" cy="-8" r="10.5" fill="#ffe135" stroke="#5c3e08" stroke-width="2.4" />
+                    <g class="pika-ear-l">
+                      <path d="M-7 -15 L-15 -31 L-2 -18 Z" fill="#ffe135" stroke="#5c3e08" stroke-width="2.2" stroke-linejoin="round" />
+                      <path d="M-11.5 -24 L-15 -31 L-7 -23 Z" fill="#232323" />
+                    </g>
+                    <g class="pika-ear-r">
+                      <path d="M7 -15 L16 -30 L3 -18 Z" fill="#ffe135" stroke="#5c3e08" stroke-width="2.2" stroke-linejoin="round" />
+                      <path d="M12 -24 L16 -30 L8 -23 Z" fill="#232323" />
+                    </g>
+                    <circle cx="-4" cy="-9" r="2" fill="#1e1e1e" />
+                    <circle cx="4" cy="-9" r="2" fill="#1e1e1e" />
+                    <circle cx="-4.6" cy="-9.7" r="0.7" fill="#ffffff" />
+                    <circle cx="3.4" cy="-9.7" r="0.7" fill="#ffffff" />
+                    <circle cx="-7.5" cy="-5" r="2.8" fill="#ff4b3e" />
+                    <circle cx="7.5" cy="-5" r="2.8" fill="#ff4b3e" />
+                    <path d="M-2 -5 Q0 -3 2 -5" fill="none" stroke="#5c3e08" stroke-width="1.6" stroke-linecap="round" />
+                    <path class="pika-spark" d="M-18 -8 L-13 -11 L-15 -6 L-10 -8" fill="none" stroke="#fff066" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+                  </g>
+                </g>
+
+                <!-- 2. MIMIKYU (Peeking out by Enchanted Pine Campsite!) -->
+                <g transform="translate(336 528)">
+                  <g class="mimikyu-sway pokemon-sprite" data-poke-msg="Kyu~ 👻" role="button" tabindex="0" aria-label="Mimikyu — click to say hi">
+                    <ellipse cx="0" cy="17" rx="14" ry="4.5" fill="#2e6b24" opacity="0.38" />
+                    <path d="M10 9 L19 3 L16 -1 L24 -8" fill="none" stroke="#8d5a2b" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
+                    <ellipse cx="0" cy="13" rx="11" ry="4" fill="#241c2b" />
+                    <path d="M-12 13 L-9 -3 L9 -3 L12 13 L7 10 L3 14 L0 10 L-4 14 L-8 10 Z" fill="#ede4b8" stroke="#4a4230" stroke-width="2.2" stroke-linejoin="round" />
+                    <circle cx="-3.5" cy="4" r="1.4" fill="#1a1621" />
+                    <circle cx="3.5" cy="4" r="1.4" fill="#1a1621" />
+                    <g class="mimikyu-head">
+                      <path d="M-6 -14 L-15 -28 L-1 -16 Z" fill="#ede4b8" stroke="#4a4230" stroke-width="2" stroke-linejoin="round" />
+                      <path d="M-11 -22 L-15 -28 L-7 -21 Z" fill="#2b262d" />
+                      <path d="M5 -14 L15 -25 L20 -17 L8 -11 Z" fill="#ede4b8" stroke="#4a4230" stroke-width="2" stroke-linejoin="round" />
+                      <path d="M13 -22 L15 -25 L20 -17 L15 -16 Z" fill="#2b262d" />
+                      <ellipse cx="0" cy="-9" rx="10.5" ry="9" fill="#f3ebc4" stroke="#4a4230" stroke-width="2.2" />
+                      <circle cx="-4" cy="-10" r="1.8" fill="#231f20" />
+                      <circle cx="4" cy="-10" r="1.8" fill="#231f20" />
+                      <path d="M-8 -6 L-5 -7 L-7 -4" fill="none" stroke="#e86f51" stroke-width="1.8" stroke-linecap="round" />
+                      <path d="M5 -6 L8 -7 L6 -4" fill="none" stroke="#e86f51" stroke-width="1.8" stroke-linecap="round" />
+                      <path d="M-4 -4 L-2 -6 L0 -4 L2 -6 L4 -4" fill="none" stroke="#231f20" stroke-width="1.4" stroke-linecap="round" />
+                    </g>
+                  </g>
+                </g>
+
+                <!-- 3. SQUIRTLE (Splashing by the Swan Pond!) -->
+                <g transform="translate(716 476)">
+                  <g class="poke-bounce poke-delay-1 pokemon-sprite" data-poke-msg="Squirtle! 💧" role="button" tabindex="0" aria-label="Squirtle — click to say hi">
+                    <ellipse cx="0" cy="16" rx="13" ry="4" fill="#1b7ca3" opacity="0.35" />
+                    <path d="M9 6 C18 6 20 -4 14 -6 C10 -7 10 -1 14 -1" fill="#5ec4e8" stroke="#184d66" stroke-width="2.2" stroke-linecap="round" />
+                    <ellipse cx="4" cy="4" rx="10" ry="11" fill="#a85d32" stroke="#4d2610" stroke-width="2.2" />
+                    <ellipse cx="-1" cy="5" rx="10" ry="11" fill="#63ccf0" stroke="#184d66" stroke-width="2.2" />
+                    <ellipse cx="-2" cy="6" rx="6.5" ry="8" fill="#f7e39c" stroke="#9e7a2b" stroke-width="1.6" />
+                    <circle cx="-2" cy="-9" r="9.5" fill="#63ccf0" stroke="#184d66" stroke-width="2.2" />
+                    <path d="M-10 -11 L-3 -11 L-5 -7 L-9 -7 Z" fill="#1e293b" />
+                    <path d="M-1 -11 L6 -11 L4 -7 L0 -7 Z" fill="#1e293b" />
+                    <line x1="-10" y1="-11" x2="6" y2="-11" stroke="#1e293b" stroke-width="2" />
+                    <path d="M-5 -4 Q-2 -2 1 -4" fill="none" stroke="#184d66" stroke-width="1.6" stroke-linecap="round" />
+                  </g>
+                </g>
+
+                <!-- 4. JIGGLYPUFF (Singing beside the BINI Pop Concert Stage!) -->
+                <g transform="translate(630 824)">
+                  <g class="jiggly-hop pokemon-sprite" data-poke-msg="Jiggly~ ♪" role="button" tabindex="0" aria-label="Jigglypuff — click to sing">
+                    <ellipse cx="0" cy="17" rx="13" ry="4" fill="#4f8f26" opacity="0.35" />
+                    <text class="music-note-float" x="14" y="-14" fill="#ff4fa3" font-family="'Fredoka', sans-serif" font-size="16" font-weight="700">♪</text>
+                    <path d="M-10 -9 L-14 -20 L-3 -13 Z" fill="#ffb8d9" stroke="#7d3158" stroke-width="2.2" stroke-linejoin="round" />
+                    <path d="M10 -9 L14 -20 L3 -13 Z" fill="#ffb8d9" stroke="#7d3158" stroke-width="2.2" stroke-linejoin="round" />
+                    <circle cx="0" cy="1" r="14" fill="#ffc2df" stroke="#7d3158" stroke-width="2.4" />
+                    <path d="M-4 -13 C-2 -20 6 -20 6 -13 C6 -9 1 -9 2 -12" fill="#ffc2df" stroke="#7d3158" stroke-width="2.2" stroke-linecap="round" />
+                    <circle cx="-5.5" cy="-1" r="3.8" fill="#ffffff" stroke="#7d3158" stroke-width="1.5" />
+                    <circle cx="-5.5" cy="-1" r="2.4" fill="#18a39a" />
+                    <circle cx="-6.3" cy="-2" r="1" fill="#ffffff" />
+                    <circle cx="5.5" cy="-1" r="3.8" fill="#ffffff" stroke="#7d3158" stroke-width="1.5" />
+                    <circle cx="5.5" cy="-1" r="2.4" fill="#18a39a" />
+                    <circle cx="4.7" cy="-2" r="1" fill="#ffffff" />
+                    <circle cx="0" cy="4.5" r="2.2" fill="#ef537a" />
+                  </g>
+                </g>
+
+                <!-- 5. EEVEE (Trotting near Storybook Gazebo & Cottages!) -->
+                <g transform="translate(1076 370)">
+                  <g class="poke-bounce poke-delay-2 pokemon-sprite" data-poke-msg="Vee! ✨" role="button" tabindex="0" aria-label="Eevee — click to say hi">
+                    <ellipse cx="0" cy="16" rx="13" ry="4" fill="#4f8f26" opacity="0.35" />
+                    <path d="M8 6 C18 2 22 -8 16 -12 C12 -14 8 -6 6 2 Z" fill="#c78342" stroke="#593211" stroke-width="2.2" />
+                    <path d="M16 -12 C19 -9 18 -4 14 -3 C13 -6 14 -9 16 -12 Z" fill="#fff3d1" />
+                    <ellipse cx="0" cy="6" rx="10" ry="9" fill="#c78342" stroke="#593211" stroke-width="2.2" />
+                    <path d="M-11 2 C-12 -4 -5 -6 0 -4 C5 -6 12 -4 11 2 C8 8 4 9 0 7 C-4 9 -8 8 -11 2 Z" fill="#fff2cc" stroke="#855b26" stroke-width="1.8" />
+                    <path d="M-6 -12 L-15 -27 L-1 -15 Z" fill="#c78342" stroke="#593211" stroke-width="2.2" stroke-linejoin="round" />
+                    <path d="M6 -12 L15 -27 L1 -15 Z" fill="#c78342" stroke="#593211" stroke-width="2.2" stroke-linejoin="round" />
+                    <circle cx="0" cy="-8" r="9" fill="#c78342" stroke="#593211" stroke-width="2.2" />
+                    <circle cx="-3.5" cy="-8.5" r="1.8" fill="#2b180a" />
+                    <circle cx="3.5" cy="-8.5" r="1.8" fill="#2b180a" />
+                    <circle cx="0" cy="-6" r="1.1" fill="#2b180a" />
+                  </g>
+                </g>
+
+                <!-- 6. SNORLAX (Napping peacefully on the cozy hill beside the Cottages!) -->
+                <g transform="translate(414 182)">
+                  <g class="snorlax-nap pokemon-sprite" data-poke-msg="Zzz... 💤" role="button" tabindex="0" aria-label="Snorlax — click to poke">
+                    <ellipse cx="0" cy="18" rx="22" ry="6" fill="#4f8f26" opacity="0.38" />
+                    <text class="snore-z snore-z-1" x="16" y="-14" fill="#1e5c7a" font-family="'Fredoka', sans-serif" font-size="13" font-weight="700">z</text>
+                    <text class="snore-z snore-z-2" x="24" y="-24" fill="#1e5c7a" font-family="'Fredoka', sans-serif" font-size="16" font-weight="700">Z</text>
+                    <ellipse cx="0" cy="4" rx="21" ry="17" fill="#266378" stroke="#12303b" stroke-width="2.6" />
+                    <ellipse cx="0" cy="6" rx="15" ry="12" fill="#f7e7c0" stroke="#9e8756" stroke-width="1.8" />
+                    <path d="M-11 -14 L-14 -24 L-5 -18 Z" fill="#266378" stroke="#12303b" stroke-width="2.2" stroke-linejoin="round" />
+                    <path d="M11 -14 L14 -24 L5 -18 Z" fill="#266378" stroke="#12303b" stroke-width="2.2" stroke-linejoin="round" />
+                    <circle cx="0" cy="-12" r="11" fill="#266378" stroke="#12303b" stroke-width="2.4" />
+                    <path d="M-8 -11 C-8 -17 0 -18 0 -14 C0 -18 8 -17 8 -11 C8 -5 4 -3 0 -3 C-4 -3 -8 -5 -8 -11 Z" fill="#f7e7c0" />
+                    <path d="M-6 -11 L-2 -11" stroke="#12303b" stroke-width="2" stroke-linecap="round" />
+                    <path d="M2 -11 L6 -11" stroke="#12303b" stroke-width="2" stroke-linecap="round" />
+                    <path d="M-3 -6 Q0 -4 3 -6" fill="none" stroke="#12303b" stroke-width="1.6" stroke-linecap="round" />
+                    <ellipse cx="-14" cy="16" rx="6" ry="4.5" fill="#f7e7c0" stroke="#5c4d33" stroke-width="2" />
+                    <ellipse cx="14" cy="16" rx="6" ry="4.5" fill="#f7e7c0" stroke="#5c4d33" stroke-width="2" />
+                  </g>
+                </g>
+              </g>
+
+              <!-- Floating Interactive Pokémon Speech Bubble Layer -->
+              <g id="poke-bubble-layer" aria-hidden="true"></g>
+
+              <!-- Arrival Golden Sparkle Burst Layer (triggered when train arrives at a stop) -->
+              <g id="arrival-burst" class="arrival-burst" aria-hidden="true"></g>
+            </svg>
+          </div>
+
+          <!-- Express Cutscene Cinematic Vignette -->
+          <div class="cutscene-vignette" id="cutscene-vignette" aria-hidden="true"></div>
+
+          <!-- Express Travel Cutscene Route Banner (appears on far journeys) -->
+          <div class="express-banner" id="express-banner" hidden aria-live="polite">
+            <div class="express-banner-main">
+              <span class="express-pill"><i class="ri-train-fill" aria-hidden="true"></i> EXPRESS</span>
+              <span class="express-route-text" id="express-route-text">Photo Studio ➔ Pop Concert Stage</span>
+              <button type="button" class="express-skip-btn" id="express-skip-btn" title="Skip cutscene">
+                Skip <i class="ri-skip-forward-mini-fill" aria-hidden="true"></i>
+              </button>
+            </div>
+            <div class="express-progress-track" aria-hidden="true">
+              <div class="express-progress-fill" id="express-progress-fill"></div>
+            </div>
+          </div>
+
+          <!-- Chapter Crossing Stamp (pops when crossing between Semester 1 & Semester 2) -->
+          <div class="chapter-stamp" id="chapter-stamp" hidden aria-live="polite">
+            <span class="chapter-stamp-kicker" id="chapter-stamp-kicker">ENTERING CHAPTER 2</span>
+            <span class="chapter-stamp-title" id="chapter-stamp-title">SECOND SEMESTER</span>
+          </div>
+
+          <!-- Floating Bottom-Left Helper Pill -->
+          <div class="map-floating-hud">
+            <div class="map-status-pill" aria-live="polite">
+              <span class="pulse-dot" aria-hidden="true"></span>
+              <span id="map-status-text">Click any landmark on the map to preview a quest</span>
+            </div>
+            <button type="button" class="random-quest-btn" id="random-quest-btn" title="Visit a random quest stop">
+              <i class="ri-shuffle-line" aria-hidden="true"></i>
+              <span>Surprise Me</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- ===================== SLIDE-IN QUEST PREVIEW PANEL (Reference 2 Style) ===================== -->
+        <aside
+          class="preview-panel"
+          id="activity-preview"
+          hidden
+          aria-labelledby="preview-title"
+          aria-live="polite"
+        >
+          <div class="preview-card-inner">
+            <!-- Top Row: QUEST PREVIEW pill + X Close button -->
+            <div class="preview-top-bar">
+              <div class="preview-kicker-wrap">
+                <span class="spark-burst spark-left" aria-hidden="true"></span>
+                <span class="preview-pill-header" id="preview-kicker">QUEST PREVIEW</span>
+                <span class="spark-burst spark-right" aria-hidden="true"></span>
+              </div>
+              <button
+                type="button"
+                class="preview-close"
+                id="preview-close"
+                aria-label="Close quest preview"
+              >
+                <i class="ri-close-line" aria-hidden="true"></i>
+              </button>
+            </div>
+
+            <!-- Rounded Media Preview Frame -->
+            <div class="preview-media-frame">
+              <div class="preview-media" id="preview-media"></div>
+              <span class="preview-stop-chip" id="preview-stop-chip">STOP 01</span>
+              <span class="preview-badge-ribbon" id="preview-badge-ribbon" hidden></span>
+            </div>
+
+            <!-- Title with Sunburst Sparks -->
+            <div class="preview-title-wrap">
+              <span class="spark-burst spark-left" aria-hidden="true"></span>
+              <h2 class="preview-title" id="preview-title">MTV SPOOF</h2>
+              <span class="spark-burst spark-right" aria-hidden="true"></span>
+            </div>
+
+            <!-- Course & Semester Tag Pill -->
+            <div class="preview-meta-row">
+              <span class="preview-meta-pill" id="preview-meta">IT111 • SEM 1</span>
+            </div>
+            <p class="preview-landmark-sub" id="preview-landmark"></p>
+
+            <!-- Short Summary -->
+            <p class="preview-summary" id="preview-summary"></p>
+
+            <!-- Primary Chunky VIEW QUEST Button with Sparks -->
+            <div class="preview-cta-wrap">
+              <span class="spark-burst spark-left" aria-hidden="true"></span>
+              <button type="button" class="view-quest-btn" id="view-quest-btn">
+                VIEW QUEST
+              </button>
+              <span class="spark-burst spark-right" aria-hidden="true"></span>
+            </div>
+
+            <!-- Prev / Next Stop Controls -->
+            <div class="preview-nav">
+              <button type="button" id="previous-stop" class="preview-step-btn" aria-label="Previous quest stop">
+                <i class="ri-arrow-left-s-line" aria-hidden="true"></i> Prev
+              </button>
+              <span class="preview-counter" id="preview-counter">1 / 12</span>
+              <button type="button" id="next-stop" class="preview-step-btn" aria-label="Next quest stop">
+                Next <i class="ri-arrow-right-s-line" aria-hidden="true"></i>
+              </button>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </main>
+
+    <!-- ===================== FULL QUEST DETAIL MODAL ===================== -->
+    <div
+      class="modal-backdrop quest-modal-backdrop"
+      id="quest-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="qm-title"
+      hidden
+    >
+      <div class="quest-modal-card">
+        <div class="qm-header">
+          <div class="qm-badges">
+            <span class="qm-stop-pill" id="qm-stop">STOP 01</span>
+            <span class="qm-meta-pill" id="qm-meta">IT111 • SEM 1</span>
+            <span class="qm-landmark-chip" id="qm-landmark">Photo Studio Pavilion</span>
+          </div>
+          <button type="button" class="qm-close" id="qm-close" aria-label="Close quest details">
+            <i class="ri-close-line" aria-hidden="true"></i>
+          </button>
+        </div>
+
+        <div class="qm-body">
+          <div class="qm-media-stage" id="qm-media"></div>
+
+          <div class="qm-content">
+            <p class="qm-course" id="qm-course">Introduction to Computing</p>
+            <h2 class="qm-title" id="qm-title">Quest Title</h2>
+            <p class="qm-description" id="qm-description"></p>
+            <div class="qm-tags" id="qm-tags"></div>
+
+            <div class="qm-actions">
+              <a
+                href="#"
+                id="qm-external-link"
+                class="qm-primary-btn"
+                target="_blank"
+                rel="noopener noreferrer"
+                hidden
+              >
+                <span id="qm-external-label">Open Project</span>
+                <i class="ri-external-link-line" aria-hidden="true"></i>
+              </a>
+              <button type="button" class="qm-secondary-btn" id="qm-back-map">
+                <i class="ri-map-pin-2-line" aria-hidden="true"></i>
+                <span>Back to Map</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="qm-footer">
+          <button type="button" class="qm-nav-btn" id="qm-prev">
+            <i class="ri-arrow-left-line" aria-hidden="true"></i> Previous Quest
+          </button>
+          <span class="qm-footer-counter" id="qm-counter">Quest 1 of 12</span>
+          <button type="button" class="qm-nav-btn" id="qm-next">
+            Next Quest <i class="ri-arrow-right-line" aria-hidden="true"></i>
+          </button>
+        </div>
       </div>
     </div>
-    <!-- ========================================= -->
 
+    <!-- ===================== STORYBOOK CHARACTER SELECT PROFILE MODAL ===================== -->
+    <div
+      class="modal-backdrop profile-modal-backdrop"
+      id="profile-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="char-name"
+      hidden
+    >
+      <div class="char-hud-frame">
+        <!-- Soft Sunlit Sky & Meadow Backdrop -->
+        <div class="char-arena-bg" aria-hidden="true"></div>
 
-    <!-- ========================================= -->
-    <!-- MAIN PORTFOLIO CONTENT                    -->
-    <!-- ========================================= -->
-    <div id="portfolio-content" class="hidden">
-      <nav class="rpg-nav">
-        <div class="nav__content">
-          <div class="logo"><a href="#">Player: Tan</a></div>
-         
-          <ul>
-            <li><a href="#Home">Home</a></li>
-            <li><a href="#About">About</a></li>
-            <li><a href="#firstact">Quest 1</a></li>
-            <li><a href="#secact">Quest 2</a></li>
-            <div>
-                <div class="volume-container">
-                    <span>TRACK:</span>
-                    <select id="bgm-select" class="retro-select">
-                        <option value="bgm/AdhesiveWombat - Night Shade  NO COPYRIGHT 8-bit Music.mp3">Main</option>
-                        <option value="bgm/Janine Berdin performs What if I miss you for the rest of my life_ LIVE on Wish 107.5 Bus.mp3">Overworld Theme</option>
-                        <option value="bgm/The Juans and Janine Berdin perform Ano Ba Talaga Tayo_ LIVE on Wish 107.5 Bus.mp3">Underground</option>
-                        <option value="bgm/Silent Sanctuary - Bumalik Ka Na Sa'kin (Official Lyric Video).mp3">Boss Fight</option>
-                        <option value="bgm/Le John - Naiilang (Official Music Video).mp3">Coward Knight</option>
-                        <option value="bgm/Ako Na Na Lang - The Juans (Official Lyric Video).mp3">Protect</option>
-                    </select>
-                </div>
+        <!-- Top Storybook Wooden Plaque Header (Matches Map Banner!) -->
+        <div class="char-top-bar">
+          <div class="hud-wing hud-wing-left" aria-hidden="true">
+            <span class="wing-leaf"></span>
+            <span class="wing-bar"></span>
+          </div>
+          <div class="hud-center-plate">
+            <span class="plaque-nail" aria-hidden="true"></span>
+            <span class="plaque-title">CHARACTER PROFILE</span>
+            <span class="plaque-nail" aria-hidden="true"></span>
+          </div>
+          <div class="hud-wing hud-wing-right" aria-hidden="true">
+            <span class="wing-bar"></span>
+            <span class="wing-leaf"></span>
+          </div>
+          <button type="button" class="char-close-x" id="profile-close-x" aria-label="Close character profile">
+            <i class="ri-close-line" aria-hidden="true"></i>
+          </button>
+        </div>
+
+        <!-- 3-Column Character Select Layout (Storybook Quest Theme) -->
+        <div class="char-arena-grid">
+          <!-- LEFT COLUMN: Identity, Level, Player Details, Abilities, BACK -->
+          <div class="char-col-left">
+            <div class="char-identity">
+              <span class="char-kicker">PLAYER CARD</span>
+              <h2 class="char-name" id="char-name">Christian Misal</h2>
+              <p class="char-class">BSIT4-A &bull; Script Writer &amp; Game Dev</p>
             </div>
-            <div class="volume-container">
-                    <span>BGM VOL:</span>
-                    <input type="range" id="bgm-volume" min="0" max="1" step="0.1" value="0.1">
-                </div>
-              
-          </ul>
-        </div>
-      </nav>
 
-      <!-- Level 1: Home / Hero Section -->
-      <section class="section" id="Home"> 
-        <div class="section__container rpg-box">
-          <div class="content">
-            <p class="subtitle">PRESS START</p>
-            <h1 class="title">I'm <span>Christian Misal<br />BSIT3-A</span> Student</h1>
-            <p class="description">
-              Join me as I share the best moments from my first and second semesters. This website shows my academic achievements, creative projects, and fun activities. See how I've grown, learned new things, and reached important goals. Explore my personal and team projects. Each post and photo tells a part of my/our journey from made activities. This is a responsive website. :)
-            </p>
-          </div>
-          <div class="image sprite-container">
-            <img src="atan.jpg" alt="profile sprite" />
-          </div>
-        </div>
-      </section>
-
-      <!-- Level 2: Character Stats / About Me -->
-      <section class="section" id="About">
-        <h1 class="section-title text-center">CHARACTER STATS</h1>
-        <div class="profile-card rpg-box">
-          <div class="card-left">
-              <img src="atanes.jpg" alt="Profile Image" class="profile-image">
-              <h2>Christian Misal</h2>
-              <p>Class: BSIT3A <br>Skill: Script Writer/Game Dev</p>
-          </div>
-          <div class="card-right">  
-              <h3>Player Details</h3>
-              <p><strong>Name:</strong> Christian Misal</p>
-              <p><strong>Alias:</strong> Tan</p>
-              <p><strong>Level (Age):</strong> 19</p>
-              <p><strong>Comm Link:</strong> 09279448918</p>
-              <p><strong>Email:</strong> misal.christian@dnsc.edu.ph</p>
-              <p><strong>Save Point:</strong> Tubod Carmen Davao del Norte 8101</p>
-              <div class="social-links">
-                  <a href="https://www.facebook.com/profile.php?id=100086300722485" target="_self">
-                      <img src="fb.png" alt="Facebook" class="social-icon">
-                  </a>
-                  <a href="https://Discordapp.com/users/790817598031003648" target="_blank">
-                      <img src="discord.png" alt="Discord" class="social-icon">
-                  </a>
-                  <a href="https://www.instagram.com/keotanii_" target="_blank">
-                      <img src="ig.png" alt="Instagram" class="social-icon">
-                  </a>
+            <div class="char-level-block">
+              <div class="char-level-row">
+                <span class="char-level-label"><i class="ri-star-smile-fill" aria-hidden="true"></i> Level (Age)</span>
+                <span class="char-level-val">19 / 30</span>
               </div>
-             
+              <div class="char-level-track">
+                <div class="char-level-fill" style="--level-pct: 63%"></div>
+              </div>
+            </div>
+
+            <!-- 4 Cozy Rounded Detail Cards -->
+            <div class="char-stat-plates">
+              <div class="hud-plate">
+                <span class="hud-plate-left">
+                  <span class="plate-icon"><i class="ri-user-smile-fill" aria-hidden="true"></i></span>
+                  <span>ALIAS</span>
+                </span>
+                <span class="hud-plate-val">Tan</span>
+              </div>
+
+              <button type="button" class="hud-plate hud-plate-copy" data-copy="09279448918" title="Click to copy Comm Link">
+                <span class="hud-plate-left">
+                  <span class="plate-icon"><i class="ri-phone-fill" aria-hidden="true"></i></span>
+                  <span>COMM LINK</span>
+                </span>
+                <span class="hud-plate-val">09279448918</span>
+              </button>
+
+              <button type="button" class="hud-plate hud-plate-copy" data-copy="misal.christian@dnsc.edu.ph" title="Click to copy Email">
+                <span class="hud-plate-left">
+                  <span class="plate-icon"><i class="ri-mail-send-fill" aria-hidden="true"></i></span>
+                  <span>EMAIL</span>
+                </span>
+                <span class="hud-plate-val hud-plate-val-sm">misal.christian@dnsc.edu.ph</span>
+              </button>
+
+              <div class="hud-plate">
+                <span class="hud-plate-left">
+                  <span class="plate-icon"><i class="ri-map-pin-2-fill" aria-hidden="true"></i></span>
+                  <span>SAVE POINT</span>
+                </span>
+                <span class="hud-plate-val hud-plate-val-sm">Carmen, Davao del Norte</span>
+              </div>
+            </div>
+
+            <!-- ABILITIES Section (3 storybook icon tiles + 5 golden rank pips) -->
+            <div class="char-abilities">
+              <h3 class="char-section-heading">ABILITIES</h3>
+              <div class="ability-grid">
+                <div class="ability-card" title="Storytelling, film scripts & creative direction">
+                  <div class="ability-icon-box ability-coral">
+                    <i class="ri-quill-pen-fill" aria-hidden="true"></i>
+                  </div>
+                  <span class="ability-name">Script Writer</span>
+                  <div class="ability-pips" aria-label="Rank 5 of 5">
+                    <span class="pip is-lit"></span><span class="pip is-lit"></span><span class="pip is-lit"></span><span class="pip is-lit"></span><span class="pip is-lit"></span>
+                  </div>
+                </div>
+
+                <div class="ability-card" title="Game design, interactive worlds & RPG mechanics">
+                  <div class="ability-icon-box ability-teal">
+                    <i class="ri-gamepad-fill" aria-hidden="true"></i>
+                  </div>
+                  <span class="ability-name">Game Dev</span>
+                  <div class="ability-pips" aria-label="Rank 4 of 5">
+                    <span class="pip is-lit"></span><span class="pip is-lit"></span><span class="pip is-lit"></span><span class="pip is-lit"></span><span class="pip"></span>
+                  </div>
+                </div>
+
+                <div class="ability-card" title="HTML, CSS, JS, CRUD apps & UI design">
+                  <div class="ability-icon-box ability-gold">
+                    <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+                  </div>
+                  <span class="ability-name">Web Tech</span>
+                  <div class="ability-pips" aria-label="Rank 4 of 5">
+                    <span class="pip is-lit"></span><span class="pip is-lit"></span><span class="pip is-lit"></span><span class="pip is-lit"></span><span class="pip"></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="char-left-footer">
+              <button type="button" class="hud-action-btn hud-btn-back" id="profile-back-btn">
+                <i class="ri-arrow-left-s-line" aria-hidden="true"></i> BACK
+              </button>
+              <button type="button" class="hud-action-btn hud-btn-replay" id="profile-replay-intro" title="Replay the opening story cutscene">
+                <i class="ri-movie-2-line" aria-hidden="true"></i> Replay Intro
+              </button>
+              <span class="copy-toast" id="copy-toast" aria-live="polite"></span>
+            </div>
+          </div>
+
+          <!-- CENTER COLUMN: Sunlit Spotlight Pedestal + Real Photos ONLY -->
+          <div class="char-col-center">
+            <div class="spotlight-beam" aria-hidden="true"></div>
+            <div class="spotlight-figure-wrap" id="spotlight-stage" data-mode="studio">
+              <!-- Mode 1: Real Studio Photo -->
+              <div class="spotlight-portrait-card is-active" data-portrait="studio">
+                <img src="atan.jpg" alt="Christian Misal portrait" />
+                <span class="portrait-caption-chip"><i class="ri-sparkling-fill" aria-hidden="true"></i> Tan &bull; BSIT4-A</span>
+              </div>
+
+              <!-- Mode 2: Real Campus Rainbow Photo -->
+              <div class="spotlight-portrait-card" data-portrait="campus">
+                <img src="atanes.jpg" alt="Christian Misal on campus with rainbow" />
+                <span class="portrait-caption-chip"><i class="ri-sun-fill" aria-hidden="true"></i> DNSC Campus</span>
+              </div>
+            </div>
+
+            <!-- Sunny Golden-Meadow Circular Pedestal -->
+            <div class="spotlight-pedestal" aria-hidden="true">
+              <div class="pedestal-outer-ring"></div>
+              <div class="pedestal-inner-glow"></div>
+            </div>
+
+            <!-- Clean 2-Photo Switcher -->
+            <div class="portrait-switcher" role="tablist" aria-label="Choose profile photo">
+              <button type="button" class="mode-pill is-active" data-mode-btn="studio" role="tab" aria-selected="true">
+                <i class="ri-camera-lens-line" aria-hidden="true"></i> Studio Photo
+              </button>
+              <button type="button" class="mode-pill" data-mode-btn="campus" role="tab" aria-selected="false">
+                <i class="ri-sun-line" aria-hidden="true"></i> Campus Shot
+              </button>
+            </div>
+          </div>
+
+          <!-- RIGHT COLUMN: Quest Crest Emblem, 4 Animated Stat Bars, Bio, Socials, ENTER MAP -->
+          <div class="char-col-right">
+            <!-- Storybook Quest Explorer Medallion -->
+            <div class="char-emblem-wrap" aria-hidden="true">
+              <svg class="char-emblem-svg" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="crest-gold" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#fff2a6" />
+                    <stop offset="50%" stop-color="#ffca3a" />
+                    <stop offset="100%" stop-color="#d98718" />
+                  </linearGradient>
+                  <radialGradient id="crest-teal" cx="50%" cy="40%" r="58%">
+                    <stop offset="0%" stop-color="#28b5a7" />
+                    <stop offset="70%" stop-color="#116c6c" />
+                    <stop offset="100%" stop-color="#0b464d" />
+                  </radialGradient>
+                </defs>
+                <circle cx="60" cy="60" r="54" fill="#fffdf4" stroke="#157771" stroke-width="5" />
+                <circle cx="60" cy="60" r="46" fill="url(#crest-teal)" stroke="url(#crest-gold)" stroke-width="4" />
+                <!-- Decorative top star -->
+                <path d="M60 22 L63 30 L71 30 L65 35 L67 43 L60 38 L53 43 L55 35 L49 30 L57 30 Z" fill="#ffe169" />
+                <!-- Stylized T Quest Monogram -->
+                <path
+                  d="M36 48 H84 L81 58 H66 V87 L60 93 L54 87 V58 H39 Z"
+                  fill="#fffdf4"
+                  stroke="#0b464d"
+                  stroke-width="2.5"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </div>
+
+            <!-- Storybook Framed Stats Box -->
+            <div class="hud-stats-frame">
+              <div class="hud-meter">
+                <div class="hud-meter-top">
+                  <span class="hud-meter-label">SCRIPTING</span>
+                  <span class="hud-meter-num">92</span>
+                </div>
+                <div class="hud-meter-bar">
+                  <span class="hud-meter-fill" style="--stat-pct: 92%"></span>
+                </div>
+              </div>
+
+              <div class="hud-meter">
+                <div class="hud-meter-top">
+                  <span class="hud-meter-label">GAME DEV</span>
+                  <span class="hud-meter-num">86</span>
+                </div>
+                <div class="hud-meter-bar">
+                  <span class="hud-meter-fill" style="--stat-pct: 86%"></span>
+                </div>
+              </div>
+
+              <div class="hud-meter">
+                <div class="hud-meter-top">
+                  <span class="hud-meter-label">WEB DESIGN</span>
+                  <span class="hud-meter-num">82</span>
+                </div>
+                <div class="hud-meter-bar">
+                  <span class="hud-meter-fill" style="--stat-pct: 82%"></span>
+                </div>
+              </div>
+
+              <div class="hud-meter">
+                <div class="hud-meter-top">
+                  <span class="hud-meter-label">STORYTELLING</span>
+                  <span class="hud-meter-num">95</span>
+                </div>
+                <div class="hud-meter-bar">
+                  <span class="hud-meter-fill" style="--stat-pct: 95%"></span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Original PRESS START Bio Quote -->
+            <p class="char-bio-note">
+              "Join me as I share the best moments from my first and second semesters — academic achievements, creative projects, and team quests!"
+            </p>
+
+            <!-- Social Links + ENTER MAP Button -->
+            <div class="char-right-footer">
+              <div class="char-socials" aria-label="Social links">
+                <a
+                  href="https://www.facebook.com/profile.php?id=100086300722485"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="hud-social-btn"
+                  title="Facebook"
+                  aria-label="Facebook"
+                >
+                  <img src="fb.png" alt="" />
+                </a>
+                <a
+                  href="https://Discordapp.com/users/790817598031003648"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="hud-social-btn"
+                  title="Discord"
+                  aria-label="Discord"
+                >
+                  <img src="discord.png" alt="" />
+                </a>
+                <a
+                  href="https://www.instagram.com/keotanii_"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="hud-social-btn"
+                  title="Instagram"
+                  aria-label="Instagram"
+                >
+                  <img src="ig.png" alt="" />
+                </a>
+              </div>
+
+              <button type="button" class="hud-action-btn hud-btn-start" id="profile-start-btn">
+                ENTER MAP <i class="ri-arrow-right-s-line" aria-hidden="true"></i>
+              </button>
+            </div>
           </div>
         </div>
-      </section>
+      </div>
+    </div>
 
-      <!-- Level 3: Quest Log 1 / First Sem Activities -->
-      <section class="section" id="firstact">
-        <h1 class="section-title text-center">QUEST LOG</h1>
-        <h2 class="subtitle text-center" style="color: white;">CHAPTER 1: FIRST SEMESTER</h2>
-
-        <div class="quest-row rpg-box">
-          <div class="image-container"><img src="diether.png" alt="Project Image"></div>
-          <div class="text-container">
-              <h2>IT111 - Computing</h2>
-              <h1>Quest: Google Site</h1>
-              <p>This group activity is about showcasing our potential in photography through different angles and compositions. By experimenting with various techniques, we aim to enhance our creative skills.</p>
-              <a href="https://sites.google.com/dnsc.edu.ph/diether-studio/home?authuser=6" class="btn">View Quest</a>
-          </div>
-        </div>
-
-        <div class="quest-row rpg-box">
-          <div class="image-container"><img src="mtvspoof.png" alt="Project Image"></div>
-          <div class="text-container">
-              <h2>IT111 - Computing</h2>
-              <h1>Quest: MTV Spoof</h1>
-              <p>MTV Spoof by BSIT Students: Kenneth Lico, Sky Sinco, Zhandro Diacor, Patrick Rioja, and Herald Elevira. Spoofing the MTV 'Hatid Sundo' by Gimme 5. This was the most hilarious MTV we ever made and it won <strong>2nd Placer</strong> overall.</p>
-              <a href="https://www.facebook.com/dnscartists/videos/354661497185695" class="btn">Watch Video</a>
-          </div>
-        </div>
-
-        <div class="quest-row rpg-box">
-          <div class="image-container"><img src="romcom.png" alt="Project Image"></div>
-          <div class="text-container">
-              <h2>IT111 - Computing</h2>
-              <h1>Quest: Into The Woods</h1>
-              <p>In the woods, will they discover each other's treasure? By CineHeart Production. Featuring <strong>Christian Misal</strong> and <strong>Arthur Jhun General</strong>. Directed by Kenneth James Yamid.</p>
-              <a href="https://www.facebook.com/dnscartists/videos/3505459746343396" class="btn">View Poster</a>
-          </div>
-        </div>
-
-        <div class="quest-row rpg-box">
-          <div class="image-container"><img src="CRUD  Proposal.png" alt="Project Image"></div>
-          <div class="text-container">
-              <h2>IT112 - Presentation</h2>
-              <h1>Quest: Student Grades Management (CRUD)</h1>
-              <p>Our new project designed for students, teachers, and families to manage grades easily. It automatically calculates grades and uploads them quickly, fixing issues with delayed records. It makes things easier for teachers and helps parents understand how their kids are doing.</p>
-          </div>
-        </div>
-
-        <div class="quest-row rpg-box">
-          <div class="image-container"><video src="tabata.mp4" autoplay muted loop></video></div>
-          <div class="text-container">
-              <h2>PE1</h2>
-              <h1>Quest: TABATA Exercise</h1>
-              <p>We performed a TABATA exercise, which is a high-intensity interval training (HIIT) workout involving 20 seconds of maximum effort and 10 seconds of rest. This workout is designed to improve cardiovascular fitness, burn fat, and build muscle endurance.</p>
-          </div>
-        </div>
-
-        <div class="quest-row rpg-box">
-          <div class="image-container"><video src="Trailer pinaatik.mp4" controls loop></video></div>
-          <div class="text-container">
-              <h2>SS112 - Philippine History</h2>
-              <h1>Quest: Cry of Balintawak</h1>
-              <p>Featuring Joseph Claire Paquinol as Andres Bonifacio and AJ Sky Sinco as Jose Rizal. Directed and Story written by <strong>Christian Misal</strong>. Final Project for RPH Subject.</p>
-              <a href="https://drive.google.com/file/d/1SApuAmOGY1z50yeYc0m_Oc6qVBXGzPl5/view?pli=1&fbclid=IwZXh0bgNhZW0CMTAAAR34R84H9MCATJLy7gnc_Lmlvx9CrrSoFH9jD-I9FSnVmo7FMqMDV4lHOfo_aem_AUvXyDNPAzobx5J97WXpQPczgzp9n0nen2ztejk0ZD1ibSFDvA368Asb88rn5hQv2m5EatqJ_JYE-gAyX_JiJ1fG" class="btn">Play Movie</a>
-          </div>
-        </div>
-
-        <div class="quest-row rpg-box">
-          <div class="image-container"><img src="UTS PORTFOLIO.MISAL.png" alt="Project Image"></div>
-          <div class="text-container">
-              <h2>SS111 - Understanding the Self</h2>
-              <h1>Quest: Personal Portfolio</h1>
-              <p>This portfolio serves as my daily diary, adorned with inspirational quotes that have guided me through my journey as a college student, capturing moments of growth and reflection.</p>
-          </div>
-        </div>
-      </section>
-
-      <!-- Level 4: Quest Log 2 / Second Sem Activities -->
-      <section class="section" id="secact">
-        <h1 class="section-title text-center">QUEST LOG</h1>
-        <h2 class="subtitle text-center" style="color: white;" >CHAPTER 2: SECOND SEMESTER</h2>
-
-        <div class="quest-row rpg-box">
-          <div class="image-container"><video src="Art.mp4" controls loop></video></div>
-          <div class="text-container">
-              <h2>SS123 - Art Appreciation</h2>
-              <h1>Quest: You're an Art</h1>
-              <p>Perform by BSIT-1B Group 5. Original Music: Down by Jay Sean. Lyrics and Lead Rapper: Romeo Selwyn Villar. Main Vocal and Rapper: Ciarlien Ruth Eturma. Choreography: Maria Cristina Florida and <strong>Christian Misal</strong>. Main Visual: Kent Diether Geraldo.</p>
-              <a href="https://www.facebook.com/ciarlienruth/videos/308810915429441?idorvanity=730351572540788" class="btn">Watch Music Video</a>
-          </div>
-        </div>
-
-        <div class="quest-row rpg-box">
-          <div class="image-container"><img src="GUI.png" alt="Project Image"></div>
-          <div class="text-container">
-              <h2>IT121 - Programming 2</h2>
-              <h1>Quest: First GUI</h1>
-              <p>This GUI is more than just a user interface; it incorporates Action Listeners and interactive buttons aimed at enriching user interaction with the system, as per the practice assigned by our instructor, <strong>Sir V</strong>.</p>
-          </div>
-        </div>
-
-        <div class="quest-row rpg-box">
-          <div class="image-container"><img src="GUI fish.png" alt="Project Image"></div>
-          <div class="text-container">
-              <h2>IT121 - Programming 2</h2>
-              <h1>Quest: Fish Inventory (Final CRUD)</h1>
-              <p>The Fish Inventory Management System helps users keep track of fish shipments effectively, recording details like type, quantity, arrival dates, and supplier information. Detailed profiles are created for each fish type, containing important information such as purchase price, quality, and sales history.</p>
-          </div>
-        </div>
-
-        <div class="quest-row rpg-box">
-          <div class="image-container"><img src="mc.png" alt="Project Image"></div>
-          <div class="text-container">
-              <h2>WebTech</h2>
-              <h1>Quest: HTML/CSS Alteration</h1>
-              <p>This activity is from W3Schools, and we just need to alter it in HTML and CSS to make it more lively. This is my project, and I'm excited to bring creative elements to enhance user engagement and visual appeal.</p>
-          </div>
-        </div>
-
-        <div class="quest-row rpg-box">
-          <div class="image-container"><img src="webtech.png" alt="Project Image"></div>
-          <div class="text-container">
-              <h2>WebTech</h2>
-              <h1>Quest: BINI Fan Page (CRUD)</h1>
-              <p>Our team planned to create a website capable of performing CRUD operations, and we chose this as our project. While our approach was not entirely unique, as we used Facebook as a reference, our hard work paid off with a high score. We selected the BINI Theme after discussing our common preferences as a team.</p>
-          </div>
-        </div>
-      </section>
-    </div> <!-- End portfolio-content -->
-
-    <!-- ========================================= -->
-    <!-- SCRIPT FOR ANIMATION                      -->
-    <!-- ========================================= -->
- <script>
-        const introOverlay = document.getElementById('intro-overlay');
-        const playScreen = document.getElementById('play-screen');
-        const crackEffect = document.getElementById('crack-effect');
-        const crackLines = document.querySelectorAll('.crack-line');
-        const crackSound = document.getElementById('crack-sound');
-        const coinSound = document.getElementById('coin-sound');
-        const marioStage = document.getElementById('mario-stage');
-        const mario = document.querySelector('.mario-spriteStanding');
-        const portfolioContent = document.getElementById('portfolio-content');
-        const jumpPrompt = document.getElementById('jump-prompt');
-
-        
-        // BGM and Video variables
-        const bgmSelect = document.getElementById('bgm-select');
-        const bgmAudio = document.getElementById('bgm-audio');
-        const bgmVolume = document.getElementById('bgm-volume');
-        const allVideos = document.querySelectorAll('video'); 
-        
-        let canJump = false; 
-
-        // --- VOLUME CONTROL LOGIC ---
-        bgmAudio.volume = bgmVolume.value; 
-
-        bgmVolume.addEventListener('input', (event) => {
-            bgmAudio.volume = event.target.value;
-        });
-
-        bgmSelect.addEventListener('change', (event) => {
-            // Check if music is currently playing
-            const isPlaying = !bgmAudio.paused;
-            
-            // Change the audio file to the newly selected one
-            bgmAudio.src = event.target.value;
-            
-            // If music was already playing, start the new track immediately
-            if (isPlaying) {
-                bgmAudio.play();
-            }
-        });
-
-        // --- SMART VIDEO DETECTION ---
-        allVideos.forEach(video => {
-            video.addEventListener('play', () => {
-                bgmAudio.pause(); // Pause BGM when video plays
-            });
-            
-            video.addEventListener('pause', () => {
-                bgmAudio.play(); // Play BGM when video is paused manually
-            });
-            
-            video.addEventListener('ended', () => {
-                bgmAudio.play(); // FIXED: Resume BGM when video finishes!
-            });
-        });
-
-        // --- INTRO SEQUENCE LOGIC ---
-        playScreen.addEventListener('click', () => {
-            playScreen.classList.remove('active'); 
-            crackEffect.classList.add('active');   
-
-            if (bgmAudio) {
-                bgmAudio.play();
-            }
-
-            if (crackSound) {
-                crackSound.currentTime = 0.5; 
-                crackSound.play();
-
-                setTimeout(() => {
-                    crackSound.pause();
-                }, 1500);
-            }
-
-            crackLines.forEach(line => line.classList.add('draw'));
-            
-            setTimeout(() => {
-                crackEffect.classList.remove('active'); 
-                marioStage.classList.add('active');     
-                canJump = true; 
-            }, 1500); 
-        });
-
-        // --- THE JUMP LOGIC ---
-        function triggerJump() {
-            if (canJump === true) {
-                canJump = false; 
-                jumpPrompt.style.display = 'none'; 
-                runMarioAnimation(); 
-            }
-        }
-
-        // Control 1: PC Users (Spacebar)
-        document.addEventListener('keydown', (event) => {
-            if (event.code === 'Space') {
-                triggerJump();
-            }
-        });
-
-        // Control 2: Mobile Users (Screen Tap)
-        marioStage.addEventListener('pointerdown', (event) => {
-            event.preventDefault(); 
-            triggerJump();
-        });
-        
-        // --- MARIO ANIMATION TIMING ---
-        function runMarioAnimation() {
-            setTimeout(() => {
-                mario.classList.remove('mario-spriteStanding');
-                mario.classList.add('mario-spriteJumping');
-            }, 100);
-
-            setTimeout(() => {
-                if (coinSound) {
-                    coinSound.currentTime = 0; 
-                    coinSound.play();
-                    
-                    setTimeout(() => {
-                        coinSound.pause(); 
-                    }, 1000);
-                }
-                
-                const blocks = document.querySelectorAll('.block');
-                blocks[1].classList.add('hit'); 
-            }, 650); 
-
-            setTimeout(() => {
-                introOverlay.classList.add('fade-out');
-                portfolioContent.classList.remove('hidden');
-                portfolioContent.classList.add('fade-in');
-                
-                setTimeout(() => {
-                    introOverlay.style.display = 'none';
-                }, 1000);
-            }, 2000); 
-        }
-    </script>
+    <script src="data/quests.js"></script>
+    <script src="railway-map.js" defer></script>
   </body>
 </html>
