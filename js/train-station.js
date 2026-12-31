@@ -939,6 +939,7 @@
     const count = exploredSet.size;
     exploredCountEl.textContent = `${count} / ${quests.length}`;
     exploredBarEl.style.width = `${(count / quests.length) * 100}%`;
+    if (typeof syncMobileProgress === "function") syncMobileProgress();
   }
 
   function renderPreviewPanel(quest) {
@@ -2022,11 +2023,330 @@
   });
 
   // ========================================================================
-  // 9. INITIALIZE MAP & LAUNCH 4-ACT STORYBOOK OPENING CUTSCENE
+  // 10. MOBILE RESPONSIVE TRAIN STATION CONTROLLER (VERTICAL TRACK + QUEST GRID)
+  // ========================================================================
+  const mobApp = document.getElementById('mobile-station-app');
+  const mobTrackView = document.getElementById('mob-track-view');
+  const mobGridView = document.getElementById('mob-grid-view');
+  const mobTrackSvg = document.getElementById('mob-track-svg');
+  const mobTrackDecor = document.getElementById('mob-track-decor');
+  const mobRailBed = document.getElementById('mob-rail-bed');
+  const mobRailTies = document.getElementById('mob-rail-ties');
+  const mobRailOuter = document.getElementById('mob-rail-outer');
+  const mobRailInner = document.getElementById('mob-rail-inner');
+  const mobTrainGroup = document.getElementById('mob-train-group');
+  const mobTrainFlip = document.getElementById('mob-train-flip');
+  const mobTrackNodes = document.getElementById('mob-track-nodes');
+  const mobQuestGrid = document.getElementById('mob-quest-grid');
+  const mobExploredCount = document.getElementById('mob-explored-count');
+  const mobExploredBar = document.getElementById('mob-explored-bar');
+  const mobSemBtns = Array.from(document.querySelectorAll('[data-mob-filter]'));
+  const mobModeBtns = Array.from(document.querySelectorAll('[data-mob-view]'));
+  const mobTimeBtn = document.getElementById('mob-time-btn');
+  const mobTimeIcon = document.getElementById('mob-time-icon');
+  const mobBgmBtn = document.getElementById('mob-bgm-btn');
+  const mobProfileBtn = document.getElementById('mob-profile-btn');
+
+  let mobActiveView = 'map';
+  let mobTrainDist = 0;
+  let mobTrainRaf = 0;
+  let mobStopDists = [];
+
+  function syncMobileProgress() {
+    if (mobExploredCount) mobExploredCount.textContent = `${exploredSet.size} / ${quests.length}`;
+    if (mobExploredBar) mobExploredBar.style.width = `${Math.round((exploredSet.size / quests.length) * 100)}%`;
+    document.querySelectorAll('.mob-stop-node').forEach(el => {
+      const idx = Number(el.dataset.idx);
+      const q = quests[idx];
+      if (!q) return;
+      el.classList.toggle('is-explored', exploredSet.has(q.id));
+      el.classList.toggle('is-active', idx === selectedIndex);
+    });
+    document.querySelectorAll('.mob-card').forEach(el => {
+      const idx = Number(el.dataset.idx);
+      const q = quests[idx];
+      if (!q) return;
+      el.classList.toggle('is-explored', exploredSet.has(q.id));
+      const star = el.querySelector('.mob-card-star');
+      if (star) star.className = exploredSet.has(q.id) ? 'ri-star-fill mob-card-star' : 'ri-star-line mob-card-star';
+    });
+  }
+
+  function placeMobTrain(dist, dir = 1) {
+    if (!mobRailOuter || !mobTrainGroup) return;
+    const total = mobRailOuter.getTotalLength();
+    if (!total) return;
+    const d = Math.max(0, Math.min(total, dist));
+    const pt = mobRailOuter.getPointAtLength(d);
+    const ahead = mobRailOuter.getPointAtLength(Math.min(total, d + dir * 6));
+    const behind = mobRailOuter.getPointAtLength(Math.max(0, d - dir * 6));
+    const angle = (Math.atan2(ahead.y - behind.y, ahead.x - behind.x) * 180) / Math.PI;
+    mobTrainGroup.setAttribute('transform', `translate(${pt.x.toFixed(1)} ${pt.y.toFixed(1)}) rotate(${angle.toFixed(1)})`);
+    if (mobTrainFlip) {
+      mobTrainFlip.setAttribute('transform', Math.abs(angle) > 90 ? 'scale(1 -1)' : 'scale(1 1)');
+    }
+  }
+
+  function animateMobTrainTo(targetDist, onDone) {
+    if (mobTrainRaf) cancelAnimationFrame(mobTrainRaf);
+    const startDist = mobTrainDist;
+    const delta = targetDist - startDist;
+    if (Math.abs(delta) < 8 || reducedMotion.matches) {
+      mobTrainDist = targetDist;
+      placeMobTrain(targetDist, delta < 0 ? -1 : 1);
+      if (onDone) onDone();
+      return;
+    }
+    const dir = delta < 0 ? -1 : 1;
+    const start = performance.now();
+    const dur = Math.max(420, Math.min(920, Math.abs(delta) * 0.85));
+    playTrainHorn('depart');
+    function tick(now) {
+      const t = Math.min(1, (now - start) / dur);
+      mobTrainDist = startDist + delta * easeInOutCubic(t);
+      placeMobTrain(mobTrainDist, dir);
+      if (t < 1) mobTrainRaf = requestAnimationFrame(tick);
+      else {
+        mobTrainRaf = 0;
+        if (onDone) onDone();
+      }
+    }
+    mobTrainRaf = requestAnimationFrame(tick);
+  }
+
+  function renderMobileViews() {
+    if (!mobTrackSvg || !mobTrackNodes || !mobQuestGrid) return;
+    const filtered = quests
+      .map((q, idx) => ({ q, idx }))
+      .filter(({ q }) => activeFilter === 'all' || String(q.semester) === activeFilter);
+
+    // ---- BUILD VIEW 1: VERTICAL WINDING ADVENTURE TRACK ----
+    const W = 380;
+    const rowStep = 154;
+    const topPad = 128;
+    const chapterGap = 64;
+    const waypoints = [];
+    let curY = topPad;
+    let prevSem = null;
+    const chapterBanners = [];
+
+    filtered.forEach(({ q, idx }, i) => {
+      if (q.semester !== prevSem) {
+        if (prevSem !== null) curY += chapterGap;
+        chapterBanners.push({
+          y: curY - 98,
+          text: q.semester === 1 ? '★ CHAPTER 1 • SEM 1 ★' : '★ CHAPTER 2 • SEM 2 ★'
+        });
+        prevSem = q.semester;
+      }
+      const trackX = i % 2 === 0 ? 190 + 54 : 190 - 54;
+      waypoints.push({ x: trackX, y: curY + 26, q, idx, i });
+      curY += rowStep;
+    });
+
+    const totalH = Math.max(420, curY + 46);
+    mobTrackSvg.setAttribute('viewBox', `0 0 ${W} ${totalH}`);
+    mobTrackNodes.replaceChildren();
+    mobTrackDecor.replaceChildren();
+
+    let pathD = `M 190 18 `;
+    if (waypoints.length > 0) {
+      pathD += `C 190 64, ${waypoints[0].x} ${waypoints[0].y - 54}, ${waypoints[0].x} ${waypoints[0].y} `;
+      for (let i = 1; i < waypoints.length; i++) {
+        const p0 = waypoints[i - 1], p1 = waypoints[i];
+        const midY = (p0.y + p1.y) / 2;
+        pathD += `C ${p0.x} ${midY}, ${p1.x} ${midY}, ${p1.x} ${p1.y} `;
+      }
+      const last = waypoints[waypoints.length - 1];
+      pathD += `C ${last.x} ${last.y + 44}, 190 ${totalH - 28}, 190 ${totalH - 12}`;
+    }
+
+    [mobRailBed, mobRailTies, mobRailOuter, mobRailInner].forEach(el => el && el.setAttribute('d', pathD));
+
+    // Add cute storybook pines along the vertical track margins
+    for (let i = 0; i < filtered.length + 1; i++) {
+      const ty = 78 + i * rowStep;
+      const tx = i % 2 === 0 ? 32 : W - 32;
+      const tree = createEl('g', { transform: `translate(${tx} ${ty})` });
+      tree.append(
+        createEl('rect', { x: -4, y: 10, width: 8, height: 12, rx: 2, fill: '#7c4c24' }),
+        createEl('polygon', { points: '0,-20 -18,12 18,12', fill: '#3f9d45', stroke: '#1c4d24', 'stroke-width': 2.2 }),
+        createEl('polygon', { points: '0,-26 -14,-2 14,-2', fill: '#57ba56', stroke: '#1c4d24', 'stroke-width': 2 })
+      );
+      mobTrackDecor.appendChild(tree);
+    }
+
+    // Precompute track distances for each visible stop
+    const totalLen = mobRailOuter.getTotalLength();
+    mobStopDists = waypoints.map((wp, i) => {
+      let bestD = (totalLen * (i + 0.5)) / Math.max(1, waypoints.length);
+      let bestDistSq = Infinity;
+      for (let s = 0; s <= 240; s++) {
+        const d = (totalLen * s) / 240;
+        const p = mobRailOuter.getPointAtLength(d);
+        const dsq = (p.x - wp.x) ** 2 + (p.y - wp.y) ** 2;
+        if (dsq < bestDistSq) { bestDistSq = dsq; bestD = d; }
+      }
+      return bestD;
+    });
+
+    // Place cleanly spaced Chapter Banners (zero card overlap!)
+    chapterBanners.forEach(cb => {
+      const ban = document.createElement('div');
+      ban.className = 'mob-chapter-banner';
+      ban.style.top = `${(cb.y / totalH) * 100}%`;
+      ban.textContent = cb.text;
+      mobTrackNodes.appendChild(ban);
+    });
+
+    // Place Alternating Station Cards
+    waypoints.forEach(({ q, idx, y }, i) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `mob-stop-node ${exploredSet.has(q.id) ? 'is-explored' : ''} ${idx === selectedIndex ? 'is-active' : ''}`;
+      btn.dataset.idx = String(idx);
+      const cardLeftPct = i % 2 === 0 ? 27 : 73;
+      btn.style.left = `${cardLeftPct}%`;
+      btn.style.top = `${(y / totalH) * 100}%`;
+
+      const mediaHtml =
+        q.mediaType === 'video'
+          ? `<div class="mob-vid-poster ${q.stop === 6 ? 'is-film' : q.stop === 8 ? 'is-dance' : ''}"><i class="${q.stop === 6 ? 'ri-movie-2-fill' : q.stop === 8 ? 'ri-music-2-fill' : 'ri-play-circle-fill'}" aria-hidden="true"></i><span>${q.landmarkName}</span></div><span class="mob-vid-pill">▶ VIDEO</span>`
+          : `<img src="${q.mediaSrc}" alt="${q.title}" decoding="async" />`;
+
+      btn.innerHTML = `
+        <span class="mob-stop-num">${q.stop}</span>
+        <div class="mob-stop-thumb">${mediaHtml}</div>
+        <span class="mob-stop-title">${q.title}</span>
+        <span class="mob-stop-sub">${q.courseCode} • ${q.badge || 'Quest'}</span>
+      `;
+
+      btn.addEventListener('click', () => {
+        selectedIndex = idx;
+        exploredSet.add(q.id);
+        updateProgress();
+        animateMobTrainTo(mobStopDists[i], () => {
+          renderQuestModal(idx);
+          questModal.hidden = false;
+        });
+      });
+
+      mobTrackNodes.appendChild(btn);
+    });
+
+    mobTrainDist = mobStopDists[0] || 24;
+    placeMobTrain(mobTrainDist, 1);
+
+    // ---- BUILD VIEW 2: INSTANT 2-COLUMN QUEST CARD GRID ----
+    mobQuestGrid.replaceChildren();
+    filtered.forEach(({ q, idx }) => {
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = `mob-card ${exploredSet.has(q.id) ? 'is-explored' : ''}`;
+      card.dataset.idx = String(idx);
+
+      const mediaHtml =
+        q.mediaType === 'video'
+          ? `<div class="mob-vid-poster ${q.stop === 6 ? 'is-film' : q.stop === 8 ? 'is-dance' : ''}"><i class="${q.stop === 6 ? 'ri-movie-2-fill' : q.stop === 8 ? 'ri-music-2-fill' : 'ri-play-circle-fill'}" aria-hidden="true"></i><span>${q.landmarkName}</span></div><span class="mob-vid-pill">▶ VIDEO</span>`
+          : `<img src="${q.mediaSrc}" alt="${q.title}" decoding="async" />`;
+
+      card.innerHTML = `
+        <div class="mob-card-media">
+          ${mediaHtml}
+          <span class="mob-card-stop">STOP ${String(q.stop).padStart(2, '0')}</span>
+          ${q.badge ? `<span class="mob-card-ribbon">${q.badge}</span>` : ''}
+        </div>
+        <div class="mob-card-body">
+          <h3 class="mob-card-title">${q.title}</h3>
+          <div class="mob-card-foot">
+            <span class="mob-card-course">${q.courseCode}</span>
+            <i class="${exploredSet.has(q.id) ? 'ri-star-fill' : 'ri-star-line'} mob-card-star" aria-hidden="true"></i>
+          </div>
+        </div>
+      `;
+
+      card.addEventListener('click', () => {
+        selectedIndex = idx;
+        exploredSet.add(q.id);
+        updateProgress();
+        renderQuestModal(idx);
+        questModal.hidden = false;
+      });
+
+      mobQuestGrid.appendChild(card);
+    });
+
+    syncMobileProgress();
+  }
+
+  // Mobile Filter Tabs
+  mobSemBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const f = btn.dataset.mobFilter;
+      mobSemBtns.forEach(b => {
+        b.classList.toggle('is-active', b === btn);
+        b.setAttribute('aria-selected', String(b === btn));
+      });
+      applyFilter(f);
+      renderMobileViews();
+    });
+  });
+
+  // Mobile Bottom View Switcher (Map | Quests)
+  mobModeBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      mobActiveView = btn.dataset.mobView;
+      mobModeBtns.forEach(b => {
+        b.classList.toggle('is-active', b === btn);
+        b.setAttribute('aria-pressed', String(b === btn));
+      });
+      if (mobTrackView) mobTrackView.hidden = mobActiveView !== 'map';
+      if (mobGridView) mobGridView.hidden = mobActiveView !== 'quests';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  });
+
+  // Sync Mobile Time / BGM / Profile buttons with Desktop controllers
+  if (mobTimeBtn) {
+    mobTimeBtn.addEventListener('click', () => {
+      applyTimeMode(timeIndex + 1);
+      const mode = timeModes[timeIndex];
+      if (mobApp) mobApp.dataset.time = mode.key;
+      if (mobTimeIcon) mobTimeIcon.className = mode.icon;
+    });
+  }
+  if (mobBgmBtn && bgmToggle) {
+    mobBgmBtn.addEventListener('click', () => {
+      bgmToggle.click();
+      window.setTimeout(() => {
+        mobBgmBtn.setAttribute('aria-pressed', String(bgmEnabled));
+      }, 60);
+    });
+  }
+  if (mobProfileBtn) {
+    mobProfileBtn.addEventListener('click', openProfileModal);
+  }
+
+  // ========================================================================
+  // 9. INITIALIZE DESKTOP & MOBILE MAPS (after all refs & handlers are ready!)
   // ========================================================================
   buildLandmarks();
   updateProgress();
   currentDistance = findNearestTrackDistance(580, 929);
   placeTrain(currentDistance, 1);
-  startOpeningCutscene();
+
+  const urlParams = new URLSearchParams(window.location.search);
+  if (urlParams.get('intro') === '1') {
+    startOpeningCutscene();
+  } else {
+    finishIntroImmediately();
+  }
+
+  renderMobileViews();
+  let wasMobileLayout = window.innerWidth <= 860;
+  window.addEventListener('resize', () => {
+    const nowMobile = window.innerWidth <= 860;
+    if (nowMobile && !wasMobileLayout) renderMobileViews();
+    wasMobileLayout = nowMobile;
+  });
 })();

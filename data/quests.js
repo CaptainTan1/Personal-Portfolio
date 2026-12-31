@@ -1,12 +1,18 @@
+// ============================================================================
+// MAP 1 — QUEST TOWN (48 x 32 Authentic FireRed GBA Town): 12 College Quests
+// Classic FireRed Architecture: PokéCenter, PokéMart, Gym, Pallet Red Houses,
+// Cerulean Blue Cottages, Bike Shop & Oak's Hall — all exact GBA prefabs!
+// ============================================================================
 window.QUEST_DATA = [
   {
     id: 'activity-google-site',
     stop: 1,
     semester: 1,
+    mapId: 'quest-town',
     title: 'Google Site',
     courseCode: 'IT111',
     courseName: 'Introduction to Computing',
-    landmarkName: 'Photo Studio Pavilion',
+    landmarkName: 'Quest Town Ferris Wheel',
     badge: 'Photography',
     shortSummary: 'Group photography portfolio showcasing creative angles & compositions.',
     description:
@@ -16,16 +22,21 @@ window.QUEST_DATA = [
     mediaSrc: 'diether.png',
     externalUrl: 'https://sites.google.com/dnsc.edu.ph/diether-studio/home?authuser=6',
     externalLabel: 'Visit Google Site',
-    map: { cx: 262, cy: 316, rx: 106, ry: 74, pinX: 262, pinY: 236, trackX: 255, trackY: 196 }
+    prefab: 'CUSTOM_FERRIS',
+    rect: { tx: 15, ty: 2, w: 6, h: 5 },
+    door: { tx: 18, ty: 7 },
+    dialogue:
+      'Quest Town Ferris Wheel Carnival! Take in the view from the top—our IT111 group photography portfolio showcasing creative angles and compositions!'
   },
   {
     id: 'activity-mtv-spoof',
     stop: 2,
     semester: 1,
+    mapId: 'quest-town',
     title: 'MTV Spoof',
     courseCode: 'IT111',
     courseName: 'Introduction to Computing',
-    landmarkName: 'Star Station Stage',
+    landmarkName: 'Quest Town PokéCenter Stage',
     badge: '2nd Placer',
     shortSummary: 'Group music video spoof of "Hatid Sundo" — won 2nd place overall!',
     description:
@@ -35,35 +46,45 @@ window.QUEST_DATA = [
     mediaSrc: 'mtvspoof.png',
     externalUrl: 'https://www.facebook.com/dnscartists/videos/354661497185695',
     externalLabel: 'Watch Video',
-    map: { cx: 498, cy: 336, rx: 124, ry: 74, pinX: 498, pinY: 298, trackX: 505, trackY: 260 }
+    prefab: 'POKECENTER',
+    rect: { tx: 22, ty: 2, w: 5, h: 5 },
+    door: { tx: 24, ty: 7 },
+    dialogue:
+      'Quest Town PokéCenter! We spoofed "Hatid Sundo" with the whole BSIT crew and somehow took home 2nd Place overall!'
   },
   {
     id: 'activity-into-the-woods',
     stop: 3,
     semester: 1,
+    mapId: 'quest-town',
     title: 'Into The Woods',
     courseCode: 'IT111',
     courseName: 'Introduction to Computing',
-    landmarkName: 'Enchanted Pine Campsite',
+    landmarkName: 'West Forest Cabin',
     badge: 'Short Film',
     shortSummary: 'CineHeart Production short film starring Christian Misal & Arthur Jhun General.',
     description:
-      'In the woods, will they discover each other\'s treasure? By CineHeart Production. Featuring Christian Misal and Arthur Jhun General. Directed by Kenneth James Yamid.',
+      "In the woods, will they discover each other's treasure? By CineHeart Production. Featuring Christian Misal and Arthur Jhun General. Directed by Kenneth James Yamid.",
     tags: ['CineHeart Production', 'Acting', 'Short Film'],
     mediaType: 'image',
     mediaSrc: 'romcom.png',
     externalUrl: 'https://www.facebook.com/dnscartists/videos/3505459746343396',
     externalLabel: 'View Poster & Video',
-    map: { cx: 248, cy: 512, rx: 114, ry: 88, pinX: 248, pinY: 422, trackX: 54, trackY: 495 }
+    prefab: 'PALLET_HOUSE',
+    rect: { tx: 2, ty: 10, w: 5, h: 5 },
+    door: { tx: 3, ty: 15 },
+    dialogue:
+      "West Forest Cabin across the wooden bridge! A CineHeart Production short film—will they find each other's treasure?"
   },
   {
     id: 'activity-student-grades',
     stop: 4,
     semester: 1,
+    mapId: 'quest-town',
     title: 'Student Grades (CRUD)',
     courseCode: 'IT112',
     courseName: 'System Presentation',
-    landmarkName: 'Clock-Tower Academy',
+    landmarkName: 'Clock-Tower College Academy',
     badge: 'CRUD Proposal',
     shortSummary: 'Automated grade management proposal built for students, teachers & families.',
     description:
@@ -73,16 +94,21 @@ window.QUEST_DATA = [
     mediaSrc: 'CRUD  Proposal.png',
     externalUrl: null,
     externalLabel: null,
-    map: { cx: 586, cy: 576, rx: 136, ry: 102, pinX: 586, pinY: 468, trackX: 605, trackY: 282 }
+    prefab: 'CUSTOM_ACADEMY',
+    rect: { tx: 16, ty: 10, w: 7, h: 5 },
+    door: { tx: 19, ty: 15 },
+    dialogue:
+      'Clock-Tower College Academy! Our IT112 Student Grades CRUD system proposal designed for faster, clearer academic tracking.'
   },
   {
     id: 'activity-tabata',
     stop: 5,
     semester: 1,
+    mapId: 'quest-town',
     title: 'TABATA Exercise',
     courseCode: 'PE1',
     courseName: 'Physical Education',
-    landmarkName: 'Fitness & Soccer Field',
+    landmarkName: 'TABATA Stadium Pitch',
     badge: 'HIIT Video',
     shortSummary: 'High-intensity interval training (20s effort / 10s rest) workout showcase.',
     description:
@@ -92,16 +118,21 @@ window.QUEST_DATA = [
     mediaSrc: 'tabata.mp4',
     externalUrl: null,
     externalLabel: null,
-    map: { cx: 934, cy: 642, rx: 134, ry: 60, pinX: 934, pinY: 564, trackX: 934, trackY: 929 }
+    prefab: 'CUSTOM_SOCCER',
+    rect: { tx: 23, ty: 19, w: 7, h: 5 },
+    door: { tx: 26, ty: 24 },
+    dialogue:
+      'TABATA Stadium Pitch! 20 seconds max effort, 10 seconds rest—our PE1 high-intensity interval workout showcase!'
   },
   {
     id: 'activity-balintawak',
     stop: 6,
     semester: 1,
+    mapId: 'quest-town',
     title: 'Cry of Balintawak',
     courseCode: 'SS112',
     courseName: 'Philippine History',
-    landmarkName: 'Heritage Bridge & Pond',
+    landmarkName: 'Heritage Villa',
     badge: 'Director & Writer',
     shortSummary: 'Historical short film directed & written by Christian Misal for RPH.',
     description:
@@ -112,16 +143,21 @@ window.QUEST_DATA = [
     externalUrl:
       'https://drive.google.com/file/d/1SApuAmOGY1z50yeYc0m_Oc6qVBXGzPl5/view?pli=1&fbclid=IwZXh0bgNhZW0CMTAAAR34R84H9MCATJLy7gnc_Lmlvx9CrrSoFH9jD-I9FSnVmo7FMqMDV4lHOfo_aem_AUvXyDNPAzobx5J97WXpQPczgzp9n0nen2ztejk0ZD1ibSFDvA368Asb88rn5hQv2m5EatqJ_JYE-gAyX_JiJ1fG',
     externalLabel: 'Play Full Movie',
-    map: { cx: 776, cy: 416, rx: 132, ry: 84, pinX: 776, pinY: 326, trackX: 776, trackY: 282 }
+    prefab: 'PALLET_HOUSE',
+    rect: { tx: 28, ty: 2, w: 5, h: 5 },
+    door: { tx: 29, ty: 7 },
+    dialogue:
+      'Heritage Villa overlooking the pond! I wrote and directed "Cry of Balintawak" for Philippine History—watch the trailer inside!'
   },
   {
     id: 'activity-personal-portfolio',
     stop: 7,
     semester: 1,
+    mapId: 'quest-town',
     title: 'Personal Portfolio',
     courseCode: 'SS111',
     courseName: 'Understanding the Self',
-    landmarkName: 'Storybook Gazebo & Cottages',
+    landmarkName: 'Storybook Home',
     badge: 'Reflection Diary',
     shortSummary: 'Daily college diary & inspirational quotes capturing personal growth.',
     description:
@@ -131,16 +167,21 @@ window.QUEST_DATA = [
     mediaSrc: 'UTS PORTFOLIO.MISAL.png',
     externalUrl: null,
     externalLabel: null,
-    map: { cx: 1104, cy: 308, rx: 144, ry: 72, pinX: 1020, pinY: 264, trackX: 1110, trackY: 200 }
+    prefab: 'PALLET_HOUSE',
+    rect: { tx: 34, ty: 2, w: 5, h: 5 },
+    door: { tx: 35, ty: 7 },
+    dialogue:
+      'Storybook Home! My Understanding the Self reflection diary filled with college memories and favorite quotes.'
   },
   {
     id: 'activity-youre-an-art',
     stop: 8,
     semester: 2,
+    mapId: 'quest-town',
     title: "You're an Art",
     courseCode: 'SS123',
     courseName: 'Art Appreciation',
-    landmarkName: 'Ferris Wheel & Art Plaza',
+    landmarkName: 'Riverside Art Cottage',
     badge: 'Choreography',
     shortSummary: 'Music video & choreography by BSIT-1B Group 5 ("Down" remix).',
     description:
@@ -150,16 +191,21 @@ window.QUEST_DATA = [
     mediaSrc: 'Art.mp4',
     externalUrl: 'https://www.facebook.com/ciarlienruth/videos/308810915429441?idorvanity=730351572540788',
     externalLabel: 'Watch Music Video',
-    map: { cx: 262, cy: 716, rx: 112, ry: 110, pinX: 262, pinY: 598, trackX: 98, trackY: 790 }
+    prefab: 'CERULEAN_HOUSE',
+    rect: { tx: 2, ty: 17, w: 5, h: 4 },
+    door: { tx: 4, ty: 21 },
+    dialogue:
+      'Riverside Art Cottage! Group 5\'s choreography & music video remix of "Down"—check out the full performance inside!'
   },
   {
     id: 'activity-first-gui',
     stop: 9,
     semester: 2,
+    mapId: 'quest-town',
     title: 'First GUI',
     courseCode: 'IT121',
     courseName: 'Programming 2',
-    landmarkName: 'Tech Workshop Garage',
+    landmarkName: 'Silph Coding Workshop & Garage',
     badge: 'Desktop GUI',
     shortSummary: 'Interactive desktop interface built with Action Listeners & custom controls.',
     description:
@@ -169,16 +215,21 @@ window.QUEST_DATA = [
     mediaSrc: 'GUI.png',
     externalUrl: null,
     externalLabel: null,
-    map: { cx: 1236, cy: 626, rx: 122, ry: 84, pinX: 1236, pinY: 538, trackX: 1424, trackY: 635 }
+    prefab: 'CUSTOM_WORKSHOP',
+    rect: { tx: 31, ty: 19, w: 6, h: 5 },
+    door: { tx: 33, ty: 24 },
+    dialogue:
+      'Silph Coding Workshop & Solar Garage! My very first Java desktop GUI packed with custom Action Listeners for Programming 2.'
   },
   {
     id: 'activity-fish-inventory',
     stop: 10,
     semester: 2,
+    mapId: 'quest-town',
     title: 'Fish Inventory (CRUD)',
     courseCode: 'IT121',
     courseName: 'Programming 2',
-    landmarkName: 'Harbor Fish Market Stalls',
+    landmarkName: 'Harbor Market House',
     badge: 'Final CRUD',
     shortSummary: 'Complete fish shipment, supplier, quality & sales history tracker.',
     description:
@@ -188,35 +239,45 @@ window.QUEST_DATA = [
     mediaSrc: 'GUI fish.png',
     externalUrl: null,
     externalLabel: null,
-    map: { cx: 936, cy: 808, rx: 146, ry: 74, pinX: 936, pinY: 738, trackX: 936, trackY: 929 }
+    prefab: 'CERULEAN_HOUSE',
+    rect: { tx: 37, ty: 20, w: 5, h: 4 },
+    door: { tx: 39, ty: 24 },
+    dialogue:
+      'Harbor Market House! Our final Programming 2 CRUD system tracking fish shipments, suppliers, quality, and sales.'
   },
   {
     id: 'activity-html-css',
     stop: 11,
     semester: 2,
+    mapId: 'quest-town',
     title: 'HTML/CSS Alteration',
     courseCode: 'WebTech',
     courseName: 'Web Technologies',
-    landmarkName: 'Creative Design Boutique',
+    landmarkName: 'Quest Town PokéMart',
     badge: 'UI Redesign',
     shortSummary: 'Lively HTML & CSS visual overhaul of a W3Schools template.',
     description:
-      'This activity is from W3Schools, and we just need to alter it in HTML and CSS to make it more lively. This is my project, and I\'m excited to bring creative elements to enhance user engagement and visual appeal.',
+      "This activity is from W3Schools, and we just need to alter it in HTML and CSS to make it more lively. This is my project, and I'm excited to bring creative elements to enhance user engagement and visual appeal.",
     tags: ['HTML5 & CSS3', 'Creative Styling', 'Frontend'],
     mediaType: 'image',
     mediaSrc: 'mc.png',
     externalUrl: null,
     externalLabel: null,
-    map: { cx: 1226, cy: 444, rx: 120, ry: 86, pinX: 1226, pinY: 354, trackX: 1422, trackY: 445 }
+    prefab: 'POKEMART',
+    rect: { tx: 38, ty: 11, w: 4, h: 4 },
+    door: { tx: 40, ty: 15 },
+    dialogue:
+      'Quest Town PokéMart! Taking a classic W3Schools template and giving it a livelier custom HTML & CSS makeover!'
   },
   {
     id: 'activity-bini-fanpage',
     stop: 12,
     semester: 2,
+    mapId: 'quest-town',
     title: 'BINI Fan Page (CRUD)',
     courseCode: 'WebTech',
     courseName: 'Web Technologies',
-    landmarkName: 'Pop Concert Flower Stage',
+    landmarkName: 'BINI Neon Concert Stage',
     badge: 'High Score',
     shortSummary: 'Team-built BINI-themed social CRUD web app inspired by Facebook.',
     description:
@@ -226,6 +287,10 @@ window.QUEST_DATA = [
     mediaSrc: 'webtech.png',
     externalUrl: null,
     externalLabel: null,
-    map: { cx: 562, cy: 816, rx: 108, ry: 76, pinX: 562, pinY: 734, trackX: 562, trackY: 929 }
+    prefab: 'CUSTOM_STAGE',
+    rect: { tx: 16, ty: 19, w: 5, h: 5 },
+    door: { tx: 18, ty: 24 },
+    dialogue:
+      'BINI Neon Concert Stage! Turn up the speakers—our high-scoring team BINI-themed social CRUD web app built for Web Technologies!'
   }
 ];

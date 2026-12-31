@@ -1,0 +1,48 @@
+{
+  "pikachu": {
+    "frames": 58,
+    "fw": 50,
+    "fh": 46
+  },
+  "eevee": {
+    "frames": 34,
+    "fw": 46,
+    "fh": 47
+  },
+  "charizard": {
+    "frames": 36,
+    "fw": 87,
+    "fh": 89
+  },
+  "dragon": {
+    "frames": 8,
+    "fw": 144,
+    "fh": 112
+  },
+  "tan": {
+    "frames": 8,
+    "fw": 48,
+    "fh": 64
+  },
+  "train": {
+    "loco": {
+      "frames": 4,
+      "fw": 184,
+      "fh": 78
+    },
+    "coach": {
+      "fw": 140,
+      "fh": 68
+    }
+  },
+  "rayquaza": {
+    "frames": 74,
+    "fw": 110,
+    "fh": 98
+  },
+  "salamence": {
+    "frames": 55,
+    "fw": 85,
+    "fh": 72
+  }
+}
