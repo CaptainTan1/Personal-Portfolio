@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>CaptainTan</title>
+    <title>CaptainTans</title>
     <link rel="icon" type="image/png" href="logo.png" />
 
     <!-- Fonts: Fredoka & Nunito for cohesive illustrated storybook portfolio -->
@@ -238,6 +238,17 @@
 
           <button
             type="button"
+            class="header-chip devlab-header-btn"
+            id="open-devlab-btn"
+            title="Inspect Developed Systems & Games In Development (CIVIX, ClinicDesk, Ashbourne Manor, Dig for Animals)"
+          >
+            <i class="ri-code-box-fill" aria-hidden="true"></i>
+            <span>Dev Lab</span>
+            <span class="tab-count">4</span>
+          </button>
+
+          <button
+            type="button"
             class="header-chip"
             id="toggle-labels"
             aria-pressed="false"
@@ -405,13 +416,21 @@
         <div class="mob-quest-grid" id="mob-quest-grid"></div>
       </section>
 
-      <!-- Floating Bottom Mode Switcher Pill (Map | Quests) -->
+      <!-- VIEW 3: DEV LAB SHOWCASE (CIVIX, ClinicDesk, Ashbourne Manor, Dig for Animals) -->
+      <section class="mob-view mob-dev-view" id="mob-dev-view" aria-label="Developed systems and games in development" hidden>
+        <div class="mob-dev-wrap" id="mob-dev-wrap"></div>
+      </section>
+
+      <!-- Floating Bottom Mode Switcher Pill (Map | Quests | Dev Lab) -->
       <nav class="mob-bottom-pill" aria-label="Switch mobile railway view">
         <button type="button" class="mob-mode-btn is-active" data-mob-view="map" aria-pressed="true">
           <i class="ri-map-pin-2-fill" aria-hidden="true"></i> Map
         </button>
         <button type="button" class="mob-mode-btn" data-mob-view="quests" aria-pressed="false">
           <i class="ri-layout-grid-fill" aria-hidden="true"></i> Quests
+        </button>
+        <button type="button" class="mob-mode-btn" data-mob-view="dev" aria-pressed="false">
+          <i class="ri-code-box-fill" aria-hidden="true"></i> Dev Lab
         </button>
       </nav>
     </div>
@@ -1548,6 +1567,10 @@
               <i class="ri-shuffle-line" aria-hidden="true"></i>
               <span>Surprise Me</span>
             </button>
+            <button type="button" class="hud-devlab-btn" id="hud-devlab-btn" title="Explore CIVIX, ClinicDesk, Ashbourne Manor & Dig for Animals">
+              <i class="ri-rocket-2-fill" aria-hidden="true"></i>
+              <span>Dev Lab (4)</span>
+            </button>
           </div>
         </section>
 
@@ -1624,7 +1647,30 @@
       </div>
     </main>
 
-    <!-- ===================== FULL QUEST DETAIL MODAL ===================== -->
+    <!-- ===================== DEV LAB EXPRESS DEPOT MODAL ===================== -->
+    <div
+      class="modal-backdrop devlab-modal-backdrop"
+      id="devlab-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="devlab-title"
+      hidden
+    >
+      <div class="devlab-modal-card">
+        <div class="devlab-header">
+          <div class="devlab-head-copy">
+            <span class="devlab-kicker"><i class="ri-train-fill" aria-hidden="true"></i> EXPRESS DEV DEPOT</span>
+            <h2 class="devlab-title" id="devlab-title">Developed Systems &amp; Games In Development</h2>
+          </div>
+          <button type="button" class="qm-close" id="devlab-close" aria-label="Close Dev Lab Depot">
+            <i class="ri-close-line" aria-hidden="true"></i>
+          </button>
+        </div>
+        <div class="devlab-body" id="devlab-sections"></div>
+      </div>
+    </div>
+
+    <!-- ===================== FULL QUEST & DEV DETAIL MODAL ===================== -->
     <div
       class="modal-backdrop quest-modal-backdrop"
       id="quest-modal"
@@ -1651,6 +1697,16 @@
           <div class="qm-content">
             <p class="qm-course" id="qm-course">Introduction to Computing</p>
             <h2 class="qm-title" id="qm-title">Quest Title</h2>
+
+            <div class="qm-progress-wrap" id="qm-progress-wrap" hidden>
+              <div class="qm-progress-head">
+                <span id="qm-progress-label">Build Status: 100% Developed</span>
+              </div>
+              <div class="qm-progress-track">
+                <div class="qm-progress-fill" id="qm-progress-fill"></div>
+              </div>
+            </div>
+
             <p class="qm-description" id="qm-description"></p>
             <div class="qm-tags" id="qm-tags"></div>
 
@@ -1666,9 +1722,20 @@
                 <span id="qm-external-label">Open Project</span>
                 <i class="ri-external-link-line" aria-hidden="true"></i>
               </a>
+              <a
+                href="#"
+                id="qm-repo-link"
+                class="qm-repo-btn"
+                target="_blank"
+                rel="noopener noreferrer"
+                hidden
+              >
+                <i class="ri-github-fill" aria-hidden="true"></i>
+                <span id="qm-repo-label">GitHub Repo</span>
+              </a>
               <button type="button" class="qm-secondary-btn" id="qm-back-map">
                 <i class="ri-map-pin-2-line" aria-hidden="true"></i>
-                <span>Back to Map</span>
+                <span id="qm-back-label">Back to Map</span>
               </button>
             </div>
           </div>
@@ -1676,11 +1743,11 @@
 
         <div class="qm-footer">
           <button type="button" class="qm-nav-btn" id="qm-prev">
-            <i class="ri-arrow-left-line" aria-hidden="true"></i> Previous Quest
+            <i class="ri-arrow-left-line" aria-hidden="true"></i> <span id="qm-prev-label">Previous Quest</span>
           </button>
           <span class="qm-footer-counter" id="qm-counter">Quest 1 of 12</span>
           <button type="button" class="qm-nav-btn" id="qm-next">
-            Next Quest <i class="ri-arrow-right-line" aria-hidden="true"></i>
+            <span id="qm-next-label">Next Quest</span> <i class="ri-arrow-right-line" aria-hidden="true"></i>
           </button>
         </div>
       </div>
@@ -1980,6 +2047,7 @@
     </div>
 
     <script src="data/train-quests.js"></script>
+    <script src="data/dev-projects.js"></script>
     <script src="js/train-station.js" defer></script>
   </body>
 </html>

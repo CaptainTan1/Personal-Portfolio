@@ -825,7 +825,7 @@ window.QuestMaps = (() => {
         ty: 14,
         metatile: 2,
         speaker: 'Dev Lab Directory',
-        text: 'DEV LAB DISTRICT — WEST WING: In-Development builds (DEV-01..03). EAST WING: Shipped releases (REL-01..03). SOUTH ARENA: Challenge the Sleeping SNORLAX Boss!'
+        text: 'DEV LAB DISTRICT — WEST WING: Ashbourne Manor & Dig for Animals (In Development). SILPH CO. TOWER: ClinicDesk. EAST WING: CIVIX (Live!) & Quest Town RPG. SOUTH ARENA: Snorlax Boss!'
       },
       {
         id: 'sign-west-return',
@@ -863,7 +863,7 @@ window.QuestMaps = (() => {
         dir: 'right',
         partner: 'rotom',
         roam: { minX: 5, maxX: 15, minY: 10, maxY: 15, speed: 1.15 },
-        text: 'Every bay in the Dev Lab is driven by data/dev-projects.js! My Rotom helps keep all our WIP prototypes compiled!'
+        text: 'Check out the West R&D bays! Ashbourne Manor (co-op voice horror) and Dig for Animals (Roblox 5-biome adventure) both have playable trailers inside!'
       },
       {
         id: 'npc-maya',
@@ -874,7 +874,7 @@ window.QuestMaps = (() => {
         dir: 'left',
         partner: 'lucario',
         roam: { minX: 25, maxX: 32, minY: 10, maxY: 15, speed: 1.2 },
-        text: 'Lucario and I test every release in the East Wing! Try taking on Snorlax with Lucario or Charizard from the Character Customizer!'
+        text: 'CIVIX is live and deployed in the East Wing Hall, and ClinicDesk is running inside Silph Co. Tower! Try battling Snorlax too!'
       },
       {
         id: 'npc-intern',
@@ -918,7 +918,7 @@ window.QuestMaps = (() => {
         sfx: 'rotom',
         emote: '⚡',
         roam: { minX: 21, maxX: 26, minY: 13, maxY: 15, speed: 1.2 },
-        text: 'Bzz-zt! ⚡ Silph Co. Engine Tower online! All 60 FPS FireRed metatiles and battle systems nominal!'
+        text: 'Bzz-zt! ⚡ Silph Co. Tower — ClinicDesk BMI analytics & CSV/SF8 health pipelines running at 100% power!'
       },
       {
         id: 'poke-charizard-lab',

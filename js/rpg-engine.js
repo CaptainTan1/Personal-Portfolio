@@ -99,6 +99,8 @@
   const pmTags = document.getElementById('pm-tags');
   const pmExternal = document.getElementById('pm-external-link');
   const pmExternalLabel = document.getElementById('pm-external-label');
+  const pmRepo = document.getElementById('pm-repo-link');
+  const pmRepoLabel = document.getElementById('pm-repo-label');
   const pmPrev = document.getElementById('pm-prev');
   const pmNext = document.getElementById('pm-next');
   const pmCounter = document.getElementById('pm-counter');
@@ -1193,6 +1195,7 @@
       } else {
         pmExternal.hidden = true;
       }
+      if (pmRepo) pmRepo.hidden = true;
       pmCounter.textContent = `Quest ${activeModalIndex + 1} of ${activeModalList.length}`;
     } else {
       const isWip = item.status === 'in-development';
@@ -1203,7 +1206,7 @@
       pmCourse.textContent = isWip ? 'Active Development Bay' : 'Shipped & Released Showcase';
       pmTitle.textContent = item.title;
       pmProgressWrap.hidden = false;
-      pmProgressLabel.textContent = isWip ? `Build Progress: ${item.progress}%` : 'Build Status: 100% Shipped';
+      pmProgressLabel.textContent = isWip ? `Build Progress: ${item.progress}%` : 'Build Status: 100% Developed';
       pmProgressFill.style.width = `${item.progress}%`;
       pmProgressFill.className = `pm-progress-fill ${isWip ? 'is-wip' : 'is-rel'}`;
       pmDesc.textContent = item.description;
@@ -1211,8 +1214,10 @@
       if (item.mediaType === 'video' && item.mediaSrc) {
         const video = document.createElement('video');
         video.src = item.mediaSrc;
+        if (item.posterSrc) video.poster = item.posterSrc;
         video.controls = true;
         video.playsInline = true;
+        video.preload = 'metadata';
         audio.bindVideoAudioSync(video);
         pmMedia.appendChild(video);
       } else if (item.mediaType === 'image' && item.mediaSrc) {
@@ -1241,13 +1246,21 @@
         pmTags.appendChild(s);
       });
 
-      const ext = item.demoUrl || item.repoUrl;
-      if (ext) {
-        pmExternal.href = ext;
-        pmExternalLabel.textContent = item.demoLabel || 'Open Build';
+      if (item.demoUrl) {
+        pmExternal.href = item.demoUrl;
+        pmExternalLabel.textContent = item.demoLabel || 'Open Live System';
         pmExternal.hidden = false;
       } else {
         pmExternal.hidden = true;
+      }
+      if (pmRepo) {
+        if (item.repoUrl) {
+          pmRepo.href = item.repoUrl;
+          if (pmRepoLabel) pmRepoLabel.textContent = item.repoLabel || 'GitHub Repo';
+          pmRepo.hidden = false;
+        } else {
+          pmRepo.hidden = true;
+        }
       }
       pmCounter.textContent = `Dev Project ${activeModalIndex + 1} of ${activeModalList.length}`;
     }
@@ -2291,6 +2304,7 @@
         b.prefab === 'CUSTOM_FERRIS' ? -0.95 :
         b.prefab === 'CUSTOM_ACADEMY' ? -0.82 :
         b.prefab === 'CUSTOM_WORKSHOP' ? -0.78 :
+        b.prefab === 'SILPH_TOWER' ? 7.1 :
         0.42;
       const cy = Math.round((b.rect.ty + extraLift) * tilePx - cam.y);
       const bob = Math.round(Math.sin(worldTime * 3 + b.rect.tx) * 1.5);
@@ -2298,9 +2312,13 @@
       const isWip = b.kind === 'dev' && b.status === 'in-development';
       const isRel = b.kind === 'dev' && b.status === 'developed';
 
-      const pillText = b.kind === 'quest' ? `${explored ? '✓ ' : ''}${b.label} ${b.title}` : `${b.label} • ${isWip ? 'WIP' : 'DONE'}`;
+      const pillText =
+        b.kind === 'quest'
+          ? `${explored ? '✓ ' : ''}${b.label} ${b.title}`
+          : (b.data && b.data.mapLabel) || `${b.label} • ${isWip ? 'WIP' : 'DONE'}`;
       ctx.font = badgeFont;
-      const pw = Math.min(Math.round(b.rect.w * tilePx * 1.15), ctx.measureText(pillText).width + 14);
+      const maxPillW = Math.round(b.rect.w * tilePx * (b.kind === 'dev' ? 1.48 : 1.15));
+      const pw = Math.min(maxPillW, ctx.measureText(pillText).width + 16);
       const ph = Math.max(18, Math.round(tilePx * 0.44));
       const rawPillY = cy - ph + bob;
       // Only draw label pills for buildings whose pill is actually near/inside the viewport

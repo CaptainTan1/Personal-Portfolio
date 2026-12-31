@@ -50,7 +50,7 @@ window.IntroCutscene = (() => {
     return im;
   }
 
-  const V = '?v=20';
+  const V = '?v=23';
   const SPR = {
     // Official Animated Pokémon & Custom Cutscene Character/Train Strips
     rayquaza: { img: loadImg(`assets/cutscene/rayquaza_sheet.png${V}`), frames: 74, fw: 110, fh: 98, fps: 20 },
@@ -64,6 +64,11 @@ window.IntroCutscene = (() => {
     cloudsDay: loadImg(`assets/cutscene/scenery_clouds_day.png${V}`),
     cloudsNight: loadImg(`assets/cutscene/scenery_clouds_night.png${V}`),
     hills: loadImg(`assets/cutscene/scenery_hills.png${V}`),
+    valleyBg: loadImg(`assets/cutscene/scenery_valley_bg.png${V}`),
+    riverFrames: loadImg(`assets/cutscene/scenery_river_frames.png${V}`),
+    viaduct: loadImg(`assets/cutscene/scenery_viaduct.png${V}`),
+    shoreFg: loadImg(`assets/cutscene/scenery_shore_fg.png${V}`),
+    steamPuffs: loadImg(`assets/cutscene/scenery_steam.png${V}`),
     trees: loadImg(`assets/cutscene/scenery_trees.png${V}`),
     bridge: loadImg(`assets/cutscene/scenery_bridge.png${V}`),
     track: loadImg(`assets/cutscene/scenery_track.png${V}`),
@@ -972,14 +977,20 @@ window.IntroCutscene = (() => {
     ctx.restore();
   }
 
-  // ---- ACT 2 RENDER: TRUE 16-BIT FIRERED BRIDGE SCENE (ZERO VECTOR BLOBS!) ----
+  // ---- ACT 2 RENDER: COHESIVE 16-BIT EMERALD VALLEY, SPARKLING RIVER & VIADUCT ----
   function renderAct2(dt) {
     const isPortrait = vh > vw;
     const sc = Math.max(0.85, Math.min(vw / 560, vh / 315));
-    const pxScale = isPortrait ? 2 : Math.max(2, Math.round(vw / 460)); // Crisp integer GBA zoom (2x–3x!)
-    const tilePx = 16 * pxScale;
-    const horizonY = Math.round(vh * 0.42);
-    const bridgeTrackY = Math.round(vh * 0.56);
+    const pxScale = isPortrait ? 2 : Math.max(3, Math.min(4, Math.round(vw / 380))); // Crisp integer GBA zoom!
+    const tilePx = 16 * Math.max(2, Math.min(3, Math.round(vw / 460)));
+
+    // Harmonized 3-Plane Vertical Composition (Sky -> Valley/Far Shore -> Sparkling River + Viaduct -> Meadow)
+    const waterTopY = Math.round(vh * (isPortrait ? 0.38 : 0.41));
+    const riverH = Math.round(72 * pxScale);
+    const waterBotY = Math.min(Math.round(vh * 0.77), waterTopY + riverH);
+    const actualRiverH = Math.max(120, waterBotY - waterTopY);
+    const viaductY = Math.round(waterTopY + actualRiverH * 0.20); // Calm emerald-reflecting lake gleams ABOVE deck!
+    const viaductScale = Math.max(2, Math.round((actualRiverH * 0.82) / 58));
 
     if (!act2HornPlayed && actTime > 0.65) {
       act2HornPlayed = true;
@@ -990,167 +1001,198 @@ window.IntroCutscene = (() => {
       if (soundOn && audio) audio.playSfx('pikachu');
     }
 
-    // 1. Stepped 16-Bit Cerulean Morning Sky Bands
-    const skyBands = ['#54b4f0', '#6ec6f8', '#8cd8ff', '#b2e8ff', '#d6f4ff'];
-    const sbH = Math.ceil((horizonY + 12) / skyBands.length);
+    // 1. Stepped 16-Bit Sunlit Morning Azure Sky Bands (palette-matched to the river & mountains!)
+    const skyBands = ['#44a4e8', '#64c2f6', '#8edbff', '#baf0ff', '#dff7ff'];
+    const sbH = Math.ceil((waterTopY + 8) / skyBands.length);
     skyBands.forEach((c, i) => {
       ctx.fillStyle = c;
       ctx.fillRect(0, i * sbH, vw, sbH + 2);
     });
 
-    // Crisp 16-Bit Pixel Clouds drifting softly! (scenery_clouds_day.png: 3 cells of 64x44)
+    // Crisp Pixel-Snapped Morning Sun Glowing Gently in Upper-Right Sky!
+    const sunX = Math.round(vw * 0.80);
+    const sunY = Math.round(waterTopY * 0.34);
+    const sunU = Math.max(3, pxScale);
+    const drawPxDisc = (cx, cy, r, col) => {
+      ctx.fillStyle = col;
+      for (let py = -r; py <= r; py += sunU) {
+        const half = Math.floor(Math.sqrt(Math.max(0, r * r - py * py)) / sunU) * sunU;
+        if (half > 0) ctx.fillRect(cx - half, cy + py, half * 2, sunU);
+      }
+    };
+    drawPxDisc(sunX, sunY, Math.round(16 * sunU), 'rgba(232, 250, 255, 0.55)');
+    drawPxDisc(sunX, sunY, Math.round(10 * sunU), '#fff6c2');
+    drawPxDisc(sunX, sunY, Math.round(6 * sunU), '#fffef0');
+
+    // Crisp 16-Bit Daytime Pixel Clouds drifting softly!
     if (ready(SPR.cloudsDay)) {
       ctx.save();
       ctx.imageSmoothingEnabled = false;
-      const cw = 64 * pxScale, ch = 44 * pxScale;
+      const cSc = Math.max(2, Math.min(3, pxScale));
+      const cw = 64 * cSc, ch = 44 * cSc;
       for (let i = 0; i < 6; i++) {
-        const speed = 12 + (i % 3) * 6;
-        const cx = (((i * 230 * sc) - totalTime * speed) % (vw + cw * 2) + (vw + cw * 2)) % (vw + cw * 2) - cw;
-        const cy = Math.round(vh * (0.04 + (i % 3) * 0.08));
+        const speed = 10 + (i % 3) * 5;
+        const cx = (((i * 235 * sc) - totalTime * speed) % (vw + cw * 2) + (vw + cw * 2)) % (vw + cw * 2) - cw;
+        const cy = Math.round(vh * (0.04 + (i % 3) * 0.065));
         ctx.drawImage(SPR.cloudsDay, (i % 3) * 64, 0, 64, 44, Math.round(cx), cy, cw, ch);
       }
       ctx.restore();
     }
 
-    // 2. Seamless 16-Bit Pixel-Art Rolling Mountain Hills!
-    const hillSc = Math.max(2, pxScale);
-    tileStripX(SPR.hills, horizonY - 46 * hillSc, hillSc, totalTime * 8);
+    // 2. Seamless 16-Bit Misty Cerulean Mountains + Rolling Emerald Hills + Far Forested Shoreline!
+    const valSc = Math.max(2, Math.min(4, Math.round((waterTopY * 0.88) / 76)));
+    tileStripX(SPR.valleyBg, waterTopY - 76 * valSc + 1, valSc, totalTime * 7);
 
-    // 3. REAL 4-FRAME ANIMATED pret/pokefirered MEADOW & ROYAL-BLUE RIVER!
+    // 3. 4-FRAME ANIMATED HORIZONTAL-PERSPECTIVE SPARKLING CERULEAN-AQUA RIVER!
     const animF = ((Math.floor(totalTime * 3.5) % 4) + 4) % 4;
-    const atlasImg = SPR.qtAtlas[animF] || SPR.qtAtlas[0];
-    const startRowY = Math.round(horizonY);
-    const cols = Math.ceil(vw / tilePx) + 1;
-    const rows = Math.ceil((vh - startRowY) / tilePx) + 1;
-    const rivColStart = Math.floor(cols * 0.36);
-    const rivColEnd = Math.max(rivColStart + 4, Math.floor(cols * 0.64));
-
     ctx.save();
     ctx.imageSmoothingEnabled = false;
-    for (let r = 0; r < rows; r++) {
-      const dy = startRowY + r * tilePx;
-      for (let c = 0; c < cols; c++) {
-        const dx = c * tilePx;
-        if (c >= rivColStart && c <= rivColEnd) {
-          // Authentic FireRed riverbanks (298 left, 300 right) & animated sparkling water (299)!
-          const id = c === rivColStart ? 298 : c === rivColEnd ? 300 : 299;
-          drawMetatile(atlasImg, id, dx, dy, tilePx);
-        } else {
-          // Authentic FireRed mint-emerald grass (1), tufts (8, 9, 16, 17), & animated flowers (4)!
-          const h = ((c * 37 + r * 73) % 29);
-          let id = 1;
-          if (h === 2 || h === 11) id = 8;
-          else if (h === 5 || h === 19) id = 9;
-          else if (h === 8) id = 16;
-          else if (h === 15) id = 17;
-          else if (h === 23 && r >= 2) id = 4; // Animated red wildflowers!
-          drawMetatile(atlasImg, id, dx, dy, tilePx);
-        }
+    if (ready(SPR.riverFrames)) {
+      const cellW = 256, cellH = 72;
+      const drawW = Math.round(cellW * pxScale);
+      const drawH = actualRiverH + Math.round(6 * pxScale);
+      const scrollX = Math.round((totalTime * 14) % drawW);
+      for (let x = -scrollX; x < vw + drawW; x += drawW) {
+        ctx.drawImage(SPR.riverFrames, animF * cellW, 0, cellW, cellH, Math.round(x), waterTopY, drawW, drawH);
       }
     }
 
-    // 4. Crisp 16-Bit FireRed Oak & Pine Trees framing the horizon meadow (ZERO blob circles!)
-    if (ready(SPR.trees)) {
-      const tw = 32 * pxScale, th = 48 * pxScale;
-      const rivLeftPx = rivColStart * tilePx;
-      const rivRightPx = (rivColEnd + 1) * tilePx;
-      let ti = 0;
-      for (let tx = 8; tx < vw; tx += Math.round(tw * 0.92)) {
-        ti++;
-        if (tx + tw > rivLeftPx - 12 && tx < rivRightPx + 12) continue;
-        const kind = ti % 2; // 0 = Oak, 1 = Pine
-        const ty = startRowY - th + Math.round(tilePx * 0.65) + (ti % 3) * 4;
-        ctx.drawImage(SPR.trees, kind * 32, 0, 32, 48, Math.round(tx), Math.round(ty), tw, th);
-      }
-    }
-
-    // 5. Seamless 16-Bit Ballasted Rail Track + Detailed X-Braced Timber Trestle Bridge!
-    const rivLeftPx = rivColStart * tilePx;
-    const rivSpanPx = (rivColEnd - rivColStart + 1) * tilePx;
-    const trackH = 24 * pxScale;
-    const trackW = 32 * pxScale;
-
-    if (ready(SPR.track)) {
-      for (let x = 0; x < vw + trackW; x += trackW) {
-        ctx.drawImage(SPR.track, Math.round(x), bridgeTrackY, trackW, trackH);
-      }
-    }
-    if (ready(SPR.bridge)) {
-      const brW = rivSpanPx + 14 * pxScale;
-      const brH = Math.round(68 * pxScale);
-      ctx.drawImage(SPR.bridge, Math.round(rivLeftPx - 7 * pxScale), bridgeTrackY - Math.round(2 * pxScale), Math.round(brW), brH);
-    }
-    ctx.restore();
-
-    // 6. 4-Frame Articulated Teal & Gold Express Train Chugging Across the Wooden Bridge!
-    const tScale = isPortrait ? Math.max(1.05, vw / 280) : Math.max(1.5, Math.min(2.35, vw / 560));
+    // 4. Shimmering Moving Water Reflection of the Passing Express Train Under the Viaduct!
+    const tScale = isPortrait ? Math.max(1.0, vw / 290) : Math.max(1.45, Math.min(2.25, vw / 585));
     const locoW = SPR.loco.fw * tScale, locoH = SPR.loco.fh * tScale;
     const coachW = SPR.coach.fw * tScale, coachH = SPR.coach.fh * tScale;
     const pTrain = Math.min(1.15, actTime / 4.35);
     const locoX = -locoW * 0.45 + pTrain * (vw + locoW * 1.45);
-    const railFootY = bridgeTrackY + Math.round(14 * pxScale);
+    const railFootY = viaductY + Math.round(10 * viaductScale);
     const locoY = railFootY - locoH;
     const coachY = railFootY - coachH;
 
-    // Billowing crisp pixel-snapped steam puffs rising from smokestack!
-    if (Math.random() < 0.8) {
+    // Soft pixel-rippled teal & warm-window reflection dancing across the water surface!
+    const reflTopY = viaductY + Math.round(18 * viaductScale);
+    const reflH = Math.max(16, Math.round(actualRiverH * 0.42));
+    const trainLeftX = locoX - coachW * 1.94;
+    const trainSpanW = locoW + coachW * 1.94;
+    const q = Math.max(3, pxScale);
+    for (let ry = 0; ry < reflH; ry += q * 2) {
+      const waveOff = Math.round(Math.sin(totalTime * 5 + ry * 0.28) * q * 1.5);
+      const alpha = Math.max(0.06, 0.24 * (1 - ry / reflH));
+      ctx.fillStyle = `rgba(18, 96, 108, ${alpha.toFixed(2)})`;
+      ctx.fillRect(Math.round(trainLeftX + waveOff), Math.round(reflTopY + ry), Math.round(trainSpanW), q);
+      // Warm golden window glints rippling on the water!
+      ctx.fillStyle = `rgba(255, 232, 132, ${(alpha * 0.72).toFixed(2)})`;
+      for (let gx = trainLeftX + 18 * tScale; gx < locoX + locoW * 0.55; gx += 34 * tScale) {
+        ctx.fillRect(Math.round(gx + waveOff * 1.3), Math.round(reflTopY + ry), Math.round(14 * tScale), q);
+      }
+    }
+
+    // 5. Seamless 16-Bit Arched Stone-Masonry & Timber-Deck Railway Viaduct!
+    if (ready(SPR.viaduct)) {
+      const vW = 96 * viaductScale;
+      const vH = 58 * viaductScale;
+      const startVx = -Math.round((vW * 0.25));
+      for (let x = startVx; x < vw + vW; x += vW) {
+        ctx.drawImage(SPR.viaduct, Math.round(x), viaductY, vW, vH);
+      }
+    }
+
+    // 6. Crisp 16-Bit Pixel-Art Rounded Steam Puffs Rising From Smokestack (ZERO blurry squares!)
+    if (Math.random() < 0.75) {
       steamPuffs.push({
         x: locoX + locoW * 0.80,
-        y: locoY + locoH * 0.06,
-        vx: -48 - Math.random() * 34,
-        vy: -32 - Math.random() * 24,
-        r: (6 + Math.random() * 4) * tScale * 0.52,
-        life: 1.15
+        y: locoY + locoH * 0.05,
+        vx: -46 - Math.random() * 28,
+        vy: -28 - Math.random() * 20,
+        age: 0,
+        maxLife: 1.05 + Math.random() * 0.25
       });
     }
     for (let i = steamPuffs.length - 1; i >= 0; i--) {
       const sp = steamPuffs[i];
       sp.x += sp.vx * dt;
       sp.y += sp.vy * dt;
-      sp.r += 14 * dt;
-      sp.life -= dt;
-      if (sp.life <= 0) { steamPuffs.splice(i, 1); continue; }
-      const a = Math.min(0.92, sp.life * 0.85);
-      const q = Math.max(3, pxScale);
-      const sz = Math.round((sp.r * 2) / q) * q;
-      const sx = Math.round((sp.x - sz / 2) / q) * q;
-      const sy = Math.round((sp.y - sz / 2) / q) * q;
-      ctx.fillStyle = `rgba(202, 224, 238, ${a.toFixed(2)})`;
-      ctx.fillRect(sx, sy + q, sz, sz);
-      ctx.fillStyle = `rgba(255, 255, 255, ${a.toFixed(2)})`;
-      ctx.fillRect(sx + q, sy, Math.max(q, sz - q * 2), Math.max(q, sz - q));
+      sp.age += dt;
+      if (sp.age >= sp.maxLife) { steamPuffs.splice(i, 1); continue; }
+      const prog = sp.age / sp.maxLife;
+      const cell = Math.min(3, Math.floor(prog * 4));
+      const sz = Math.round((16 + prog * 14) * tScale * 0.95);
+      ctx.globalAlpha = prog < 0.72 ? 0.96 : Math.max(0, (1 - prog) / 0.28);
+      if (ready(SPR.steamPuffs)) {
+        ctx.drawImage(SPR.steamPuffs, cell * 16, 0, 16, 16, Math.round(sp.x - sz / 2), Math.round(sp.y - sz / 2), sz, sz);
+      }
     }
+    ctx.globalAlpha = 1;
 
+    // 7. 4-Frame Articulated Teal & Gold Express Locomotive + Coaches!
     drawStripFrame(SPR.coach, 0, locoX - coachW * 1.94, coachY, coachW, coachH, false);
     drawStripFrame(SPR.coach, 0, locoX - coachW * 0.96, coachY, coachW, coachH, false);
     drawStripFrame(SPR.loco, Math.floor(actTime * SPR.loco.fps), locoX, locoY, locoW, locoH, false);
 
-    // Subtle warm locomotive headlight beam
+    // Subtle warm golden locomotive headlight cone
     const hlX = locoX + locoW * 0.90, hlY = locoY + locoH * 0.28;
     const hlG = ctx.createLinearGradient(hlX, hlY, hlX + 95 * tScale, hlY);
-    hlG.addColorStop(0, 'rgba(255, 248, 168, 0.42)');
+    hlG.addColorStop(0, 'rgba(255, 248, 168, 0.38)');
     hlG.addColorStop(1, 'rgba(255, 248, 168, 0)');
     ctx.fillStyle = hlG;
     ctx.beginPath();
     ctx.moveTo(hlX, hlY - 5 * tScale);
-    ctx.lineTo(hlX + 95 * tScale, hlY - 22 * tScale);
-    ctx.lineTo(hlX + 95 * tScale, hlY + 24 * tScale);
+    ctx.lineTo(hlX + 95 * tScale, hlY - 20 * tScale);
+    ctx.lineTo(hlX + 95 * tScale, hlY + 22 * tScale);
     ctx.lineTo(hlX, hlY + 5 * tScale);
     ctx.fill();
 
-    // 7. Official Animated 58-Frame PIKACHU & 34-Frame EEVEE Bouncing in the Meadow!
-    const pokeScale = isPortrait ? Math.max(1.5, vw / 220) : Math.max(2.0, Math.min(2.8, vw / 480));
-    const pHop = Math.abs(Math.sin(actTime * 5.2)) * 12 * sc;
-    const eHop = Math.abs(Math.sin(actTime * 4.8 + 1.1)) * 10 * sc;
+    // 8. FOREGROUND: Authentic Animated pret/pokefirered Meadow + Organic Grassy Riverbank Lip!
+    const atlasImg = SPR.qtAtlas[animF] || SPR.qtAtlas[0];
+    const shoreSc = Math.max(2, Math.min(3, pxScale));
+    const shoreLipY = waterBotY - Math.round(11 * shoreSc);
+    const meadowStartY = shoreLipY + Math.round(18 * shoreSc);
+    const cols = Math.ceil(vw / tilePx) + 1;
+    const rows = Math.ceil((vh - meadowStartY) / tilePx) + 2;
+    for (let r = 0; r < rows; r++) {
+      const dy = meadowStartY + r * tilePx;
+      for (let c = 0; c < cols; c++) {
+        const dx = c * tilePx;
+        const h = ((c * 37 + r * 73) % 29);
+        let id = 1;
+        if (h === 2 || h === 11) id = 8;
+        else if (h === 5 || h === 19) id = 9;
+        else if (h === 8) id = 16;
+        else if (h === 15) id = 17;
+        else if (h === 23 || (r === 1 && c % 7 === 2)) id = 4; // Animated FireRed wildflowers!
+        drawMetatile(atlasImg, id, dx, dy, tilePx);
+      }
+    }
+    // Organic Grassy Riverbank Lip w/ Mossy Stones, Reeds & Cattails uniting River -> Meadow!
+    tileStripX(SPR.shoreFg, shoreLipY, shoreSc, 0);
+
+    // Framing Foreground FireRed Oak & Pine Trees tucked at far left & far right meadow edges!
+    if (ready(SPR.trees)) {
+      const trSc = Math.max(2, Math.min(3, Math.round(vw / 440)));
+      const tw = 32 * trSc, th = 48 * trSc;
+      const treeY = Math.round(meadowStartY - th * 0.45);
+      // Left meadow grove
+      ctx.drawImage(SPR.trees, 0, 0, 32, 48, Math.round(-tw * 0.25), treeY, tw, th);
+      ctx.drawImage(SPR.trees, 32, 0, 32, 48, Math.round(tw * 0.58), treeY + Math.round(10 * trSc), tw, th);
+      // Right meadow grove (framing behind Pikachu & Eevee cleanly without overlapping!)
+      if (!isPortrait) {
+        ctx.drawImage(SPR.trees, 32, 0, 32, 48, Math.round(vw - tw * 0.82), treeY, tw, th);
+      }
+    }
+    ctx.restore();
+
+    // 9. Official Animated 58-Frame PIKACHU & 34-Frame EEVEE Cheering on the Meadow Overlook!
+    const pokeScale = isPortrait ? Math.max(1.45, vw / 225) : Math.max(1.9, Math.min(2.65, vw / 495));
+    const pHop = Math.abs(Math.sin(actTime * 5.2)) * 11 * sc;
+    const eHop = Math.abs(Math.sin(actTime * 4.8 + 1.1)) * 9 * sc;
     const pkW = SPR.pikachu.fw * pokeScale, pkH = SPR.pikachu.fh * pokeScale;
     const evW = SPR.eevee.fw * pokeScale, evH = SPR.eevee.fh * pokeScale;
-    const pkX = vw * 0.69, pkY = vh * 0.76 - pkH * 0.45 - pHop;
-    const evX = vw * 0.81, evY = vh * 0.77 - evH * 0.45 - eHop;
+    const groundY = Math.min(vh - Math.round(58 * sc), Math.round(meadowStartY + (vh - meadowStartY) * 0.45));
+    const pkX = vw * (isPortrait ? 0.56 : 0.68), pkY = groundY - pkH * 0.62 - pHop;
+    const evX = vw * (isPortrait ? 0.76 : 0.80), evY = groundY - evH * 0.60 - eHop;
 
     ctx.fillStyle = 'rgba(20, 56, 38, 0.28)';
     ctx.beginPath();
-    ctx.ellipse(pkX + pkW * 0.5, vh * 0.76 + pkH * 0.48, pkW * 0.32, 6 * sc, 0, 0, Math.PI * 2);
-    ctx.ellipse(evX + evW * 0.5, vh * 0.77 + evH * 0.48, evW * 0.32, 6 * sc, 0, 0, Math.PI * 2);
+    ctx.ellipse(pkX + pkW * 0.5, groundY + pkH * 0.34, pkW * 0.32, 6 * sc, 0, 0, Math.PI * 2);
+    ctx.ellipse(evX + evW * 0.5, groundY + evH * 0.34, evW * 0.32, 6 * sc, 0, 0, Math.PI * 2);
     ctx.fill();
 
     drawStripFrame(SPR.pikachu, Math.floor(totalTime * SPR.pikachu.fps), pkX, pkY, pkW, pkH, false);

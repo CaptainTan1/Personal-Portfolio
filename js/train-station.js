@@ -2,6 +2,14 @@
   const quests = Array.isArray(window.QUEST_DATA) ? window.QUEST_DATA : [];
   if (!quests.length) return;
 
+  // Featured Development Systems & WIP Games shared from data/dev-projects.js
+  // Order cleanly: Developed Systems (CIVIX, ClinicDesk) first, then In-Development Games (Ashbourne Manor, Dig for Animals)
+  const rawDevProjects = Array.isArray(window.DEV_PROJECTS) ? window.DEV_PROJECTS : [];
+  const devBuilds = [
+    ...rawDevProjects.filter(p => p.featuredInTrain && p.status === 'developed'),
+    ...rawDevProjects.filter(p => p.featuredInTrain && p.status !== 'developed')
+  ];
+
   const svg = document.getElementById('rail-map');
   const route = document.getElementById('rail-route');
   const landmarkLayer = document.getElementById('landmark-layer');
@@ -59,13 +67,28 @@
   const qmMedia = document.getElementById('qm-media');
   const qmCourse = document.getElementById('qm-course');
   const qmTitle = document.getElementById('qm-title');
+  const qmProgressWrap = document.getElementById('qm-progress-wrap');
+  const qmProgressLabel = document.getElementById('qm-progress-label');
+  const qmProgressFill = document.getElementById('qm-progress-fill');
   const qmDescription = document.getElementById('qm-description');
   const qmTags = document.getElementById('qm-tags');
   const qmExternalLink = document.getElementById('qm-external-link');
   const qmExternalLabel = document.getElementById('qm-external-label');
+  const qmRepoLink = document.getElementById('qm-repo-link');
+  const qmRepoLabel = document.getElementById('qm-repo-label');
+  const qmBackLabel = document.getElementById('qm-back-label');
   const qmCounter = document.getElementById('qm-counter');
   const qmPrevBtn = document.getElementById('qm-prev');
   const qmNextBtn = document.getElementById('qm-next');
+  const qmPrevLabel = document.getElementById('qm-prev-label');
+  const qmNextLabel = document.getElementById('qm-next-label');
+
+  // Dev Lab Express Depot Modal Elements
+  const openDevlabBtn = document.getElementById('open-devlab-btn');
+  const hudDevlabBtn = document.getElementById('hud-devlab-btn');
+  const devlabModal = document.getElementById('devlab-modal');
+  const devlabCloseBtn = document.getElementById('devlab-close');
+  const devlabSections = document.getElementById('devlab-sections');
 
   // Character Select Profile Modal Elements
   const profileTrigger = document.getElementById('profile-trigger');
@@ -107,6 +130,9 @@
   const MAP_W = 1500;
   const MAP_H = 1000;
   let selectedIndex = -1;
+  let modalMode = 'quest'; // 'quest' | 'dev'
+  let selectedDevIndex = 0;
+  let returnToDevLab = false;
   let activeFilter = 'all';
   let currentDistance = 0;
   let trainAnimFrame = 0;
@@ -1052,19 +1078,26 @@
   }
 
   // ========================================================================
-  // 5. FULL QUEST DETAIL MODAL (Opened by "VIEW QUEST")
+  // 5. FULL QUEST & DEV LAB DETAIL MODAL (Opened by "VIEW QUEST" or Dev Lab)
   // ========================================================================
   function renderQuestModal(index) {
     const quest = quests[index];
     if (!quest) return;
+    modalMode = 'quest';
+    returnToDevLab = false;
 
     qmStop.textContent = `STOP ${String(quest.stop).padStart(2, '0')}`;
+    qmStop.className = 'qm-stop-pill';
     qmMeta.textContent = `${quest.courseCode} • SEM ${quest.semester}`;
     qmLandmark.textContent = quest.landmarkName;
     qmCourse.textContent = `${quest.courseCode} — ${quest.courseName}`;
     qmTitle.textContent = quest.title;
+    if (qmProgressWrap) qmProgressWrap.hidden = true;
     qmDescription.textContent = quest.description;
     qmCounter.textContent = `Quest ${quest.stop} of ${quests.length}`;
+    if (qmBackLabel) qmBackLabel.textContent = 'Back to Map';
+    if (qmPrevLabel) qmPrevLabel.textContent = 'Previous Quest';
+    if (qmNextLabel) qmNextLabel.textContent = 'Next Quest';
 
     // Media
     qmMedia.replaceChildren();
@@ -1101,6 +1134,178 @@
     } else {
       qmExternalLink.hidden = true;
     }
+    if (qmRepoLink) qmRepoLink.hidden = true;
+  }
+
+  function renderDevModal(index) {
+    const item = devBuilds[index];
+    if (!item) return;
+    modalMode = 'dev';
+    selectedDevIndex = index;
+    const isWip = item.status === 'in-development';
+
+    qmStop.textContent = isWip ? '🚧 IN DEVELOPMENT' : '🚀 DEVELOPED';
+    qmStop.className = `qm-stop-pill ${isWip ? 'is-wip' : 'is-rel'}`;
+    qmMeta.textContent = `${item.category}`;
+    qmLandmark.textContent = item.landmarkName;
+    qmCourse.textContent = isWip ? 'Under Active Development' : 'Developed & Shipped System';
+    qmTitle.textContent = item.title;
+
+    if (qmProgressWrap && qmProgressLabel && qmProgressFill) {
+      qmProgressWrap.hidden = false;
+      qmProgressLabel.textContent = isWip
+        ? `Development Progress: ${item.progress}%`
+        : 'Build Status: 100% Developed';
+      qmProgressFill.style.width = `${item.progress}%`;
+      qmProgressFill.className = `qm-progress-fill ${isWip ? 'is-wip' : 'is-rel'}`;
+    }
+
+    qmDescription.textContent = item.description;
+    qmCounter.textContent = `Dev Build ${index + 1} of ${devBuilds.length}`;
+    if (qmBackLabel) qmBackLabel.textContent = returnToDevLab ? 'Back to Dev Lab' : 'Back to Station';
+    if (qmPrevLabel) qmPrevLabel.textContent = 'Previous Build';
+    if (qmNextLabel) qmNextLabel.textContent = 'Next Build';
+
+    // Media
+    qmMedia.replaceChildren();
+    if (item.mediaType === 'video' && item.mediaSrc) {
+      const video = document.createElement('video');
+      video.src = item.mediaSrc;
+      if (item.posterSrc) video.poster = item.posterSrc;
+      video.controls = true;
+      video.playsInline = true;
+      video.preload = 'metadata';
+      video.setAttribute('aria-label', `${item.title} gameplay trailer`);
+      bindVideoAudioSync(video);
+      qmMedia.appendChild(video);
+    } else if (item.mediaSrc) {
+      const img = document.createElement('img');
+      img.src = item.mediaSrc;
+      img.alt = `${item.title} showcase`;
+      qmMedia.appendChild(img);
+    }
+
+    // Stack / Feature Tags
+    qmTags.replaceChildren();
+    (item.stack || []).forEach(tag => {
+      const chip = document.createElement('span');
+      chip.className = 'qm-tag';
+      chip.textContent = tag;
+      qmTags.appendChild(chip);
+    });
+
+    // Live System URL + GitHub Repo CTA
+    if (item.demoUrl) {
+      qmExternalLink.href = item.demoUrl;
+      qmExternalLabel.textContent = item.demoLabel || 'Open Live System';
+      qmExternalLink.hidden = false;
+    } else {
+      qmExternalLink.hidden = true;
+    }
+    if (qmRepoLink) {
+      if (item.repoUrl) {
+        qmRepoLink.href = item.repoUrl;
+        if (qmRepoLabel) qmRepoLabel.textContent = item.repoLabel || 'GitHub Repo';
+        qmRepoLink.hidden = false;
+      } else {
+        qmRepoLink.hidden = true;
+      }
+    }
+  }
+
+  function openDevDetailModal(index, { fromDepot = false } = {}) {
+    if (!devBuilds[index]) return;
+    returnToDevLab = fromDepot;
+    if (fromDepot && devlabModal) devlabModal.hidden = true;
+    renderDevModal(index);
+    questModal.hidden = false;
+    qmCloseBtn.focus();
+  }
+
+  function openDevLabModal() {
+    if (!devlabModal) return;
+    playTrainHorn('depart');
+    devlabModal.hidden = false;
+    if (devlabCloseBtn) devlabCloseBtn.focus();
+  }
+
+  function closeDevLabModal() {
+    if (!devlabModal) return;
+    devlabModal.hidden = true;
+  }
+
+  function renderDesktopDevLabModal() {
+    if (!devlabSections || !devBuilds.length) return;
+    devlabSections.replaceChildren();
+    const groups = [
+      {
+        title: '🚀 DEVELOPED SYSTEMS',
+        cls: 'is-rel',
+        items: devBuilds.map((item, idx) => ({ item, idx })).filter(x => x.item.status === 'developed')
+      },
+      {
+        title: '🚧 GAMES IN DEVELOPMENT',
+        cls: 'is-wip',
+        items: devBuilds.map((item, idx) => ({ item, idx })).filter(x => x.item.status !== 'developed')
+      }
+    ];
+
+    groups.forEach(group => {
+      if (!group.items.length) return;
+      const sec = document.createElement('section');
+      const head = document.createElement('div');
+      head.className = `devlab-section-head ${group.cls}`;
+      head.innerHTML = `<span>${group.title}</span><span>${group.items.length} ${group.items.length === 1 ? 'Build' : 'Builds'}</span>`;
+      const grid = document.createElement('div');
+      grid.className = 'devlab-grid';
+
+      group.items.forEach(({ item, idx }) => {
+        const isWip = item.status === 'in-development';
+        const thumbSrc = item.posterSrc || item.mediaSrc;
+        const card = document.createElement('article');
+        card.className = 'devlab-card';
+        card.tabIndex = 0;
+        card.setAttribute('role', 'button');
+        card.setAttribute('aria-label', `Inspect ${item.title} (${item.statusLabel})`);
+        card.innerHTML = `
+          <div class="devlab-card-media">
+            <img src="${thumbSrc}" alt="${item.title} preview" decoding="sync" loading="eager" />
+            <span class="devlab-pill ${isWip ? 'is-wip' : 'is-rel'}">${isWip ? '🚧 In Development' : '🚀 Developed'}</span>
+            ${item.mediaType === 'video' ? '<span class="devlab-vid-tag"><i class="ri-play-circle-fill"></i> PLAY TRAILER</span>' : ''}
+          </div>
+          <div class="devlab-card-body">
+            <span class="devlab-card-cat">${item.category}</span>
+            <h3 class="devlab-card-title">${item.title}</h3>
+            <p class="devlab-card-sum">${item.shortSummary}</p>
+            <div class="devlab-card-tags">
+              ${(item.stack || []).slice(0, 4).map(t => `<span class="qm-tag">${t}</span>`).join('')}
+            </div>
+            <div class="devlab-card-actions">
+              <button type="button" class="devlab-act-btn" data-inspect-dev="${idx}">
+                <i class="${item.mediaType === 'video' ? 'ri-play-fill' : 'ri-eye-line'}"></i>
+                ${item.mediaType === 'video' ? 'Watch Trailer' : 'Inspect Build'}
+              </button>
+              ${item.demoUrl ? `<a class="devlab-act-btn is-live" href="${item.demoUrl}" target="_blank" rel="noopener noreferrer"><i class="ri-external-link-line"></i> Live App</a>` : ''}
+              ${item.repoUrl ? `<a class="devlab-act-btn is-repo" href="${item.repoUrl}" target="_blank" rel="noopener noreferrer"><i class="ri-github-fill"></i> GitHub</a>` : ''}
+            </div>
+          </div>
+        `;
+        card.addEventListener('click', e => {
+          if (e.target.closest('a')) return;
+          openDevDetailModal(idx, { fromDepot: true });
+        });
+        card.addEventListener('keydown', e => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            openDevDetailModal(idx, { fromDepot: true });
+          }
+        });
+        grid.appendChild(card);
+      });
+
+      sec.append(head, grid);
+      devlabSections.appendChild(sec);
+    });
   }
 
   function openQuestModal() {
@@ -1117,6 +1322,12 @@
       activeVideo.pause();
     }
     questModal.hidden = true;
+    if (modalMode === 'dev' && returnToDevLab && devlabModal) {
+      returnToDevLab = false;
+      devlabModal.hidden = false;
+      if (devlabCloseBtn) devlabCloseBtn.focus();
+      return;
+    }
     if (!previewPanel.hidden) {
       viewQuestBtn.focus();
     }
@@ -1820,13 +2031,36 @@
     expressSkipBtn.addEventListener('click', skipActiveCutscene);
   }
 
+  if (openDevlabBtn) openDevlabBtn.addEventListener('click', openDevLabModal);
+  if (hudDevlabBtn) hudDevlabBtn.addEventListener('click', openDevLabModal);
+  if (devlabCloseBtn) devlabCloseBtn.addEventListener('click', closeDevLabModal);
+  if (devlabModal) {
+    devlabModal.addEventListener('click', event => {
+      if (event.target === devlabModal) closeDevLabModal();
+    });
+  }
+
   qmPrevBtn.addEventListener('click', () => {
+    const activeVideo = qmMedia.querySelector('video');
+    if (activeVideo && !activeVideo.paused) activeVideo.pause();
+    if (modalMode === 'dev') {
+      const target = (selectedDevIndex - 1 + devBuilds.length) % devBuilds.length;
+      renderDevModal(target);
+      return;
+    }
     const target = (selectedIndex - 1 + quests.length) % quests.length;
     selectQuest(target, { instant: true });
     renderQuestModal(target);
   });
 
   qmNextBtn.addEventListener('click', () => {
+    const activeVideo = qmMedia.querySelector('video');
+    if (activeVideo && !activeVideo.paused) activeVideo.pause();
+    if (modalMode === 'dev') {
+      const target = (selectedDevIndex + 1) % devBuilds.length;
+      renderDevModal(target);
+      return;
+    }
     const target = (selectedIndex + 1) % quests.length;
     selectQuest(target, { instant: true });
     renderQuestModal(target);
@@ -1856,6 +2090,8 @@
         skipActiveCutscene();
       } else if (!questModal.hidden) {
         closeQuestModal();
+      } else if (devlabModal && !devlabModal.hidden) {
+        closeDevLabModal();
       } else if (!previewPanel.hidden) {
         closePreview();
       }
@@ -1865,6 +2101,14 @@
     } else if (event.key === ' ' && isCutsceneActive) {
       event.preventDefault();
       skipActiveCutscene();
+    } else if (event.key === 'ArrowRight' && !questModal.hidden && modalMode === 'dev' && profileModal.hidden) {
+      const activeVideo = qmMedia.querySelector('video');
+      if (activeVideo && !activeVideo.paused) activeVideo.pause();
+      renderDevModal((selectedDevIndex + 1) % devBuilds.length);
+    } else if (event.key === 'ArrowLeft' && !questModal.hidden && modalMode === 'dev' && profileModal.hidden) {
+      const activeVideo = qmMedia.querySelector('video');
+      if (activeVideo && !activeVideo.paused) activeVideo.pause();
+      renderDevModal((selectedDevIndex - 1 + devBuilds.length) % devBuilds.length);
     } else if (event.key === 'ArrowRight' && !previewPanel.hidden && profileModal.hidden) {
       const target = (selectedIndex + 1) % quests.length;
       selectQuest(target, { instant: !questModal.hidden });
@@ -2026,8 +2270,11 @@
   // 10. MOBILE RESPONSIVE TRAIN STATION CONTROLLER (VERTICAL TRACK + QUEST GRID)
   // ========================================================================
   const mobApp = document.getElementById('mobile-station-app');
+  const mobFilterBar = document.querySelector('.mob-filter-bar');
   const mobTrackView = document.getElementById('mob-track-view');
   const mobGridView = document.getElementById('mob-grid-view');
+  const mobDevView = document.getElementById('mob-dev-view');
+  const mobDevWrap = document.getElementById('mob-dev-wrap');
   const mobTrackSvg = document.getElementById('mob-track-svg');
   const mobTrackDecor = document.getElementById('mob-track-decor');
   const mobRailBed = document.getElementById('mob-rail-bed');
@@ -2279,6 +2526,71 @@
     syncMobileProgress();
   }
 
+  function renderMobileDevView() {
+    if (!mobDevWrap || !devBuilds.length) return;
+    mobDevWrap.replaceChildren();
+    const groups = [
+      {
+        title: '🚀 DEVELOPED SYSTEMS',
+        cls: 'is-rel',
+        items: devBuilds.map((item, idx) => ({ item, idx })).filter(x => x.item.status === 'developed')
+      },
+      {
+        title: '🚧 GAMES IN DEVELOPMENT',
+        cls: 'is-wip',
+        items: devBuilds.map((item, idx) => ({ item, idx })).filter(x => x.item.status !== 'developed')
+      }
+    ];
+
+    groups.forEach(group => {
+      if (!group.items.length) return;
+      const sec = document.createElement('div');
+      const head = document.createElement('div');
+      head.className = `mob-dev-group-title ${group.cls}`;
+      head.innerHTML = `<span>${group.title}</span><span>${group.items.length}</span>`;
+      const list = document.createElement('div');
+      list.className = 'mob-dev-list';
+
+      group.items.forEach(({ item, idx }) => {
+        const isWip = item.status === 'in-development';
+        const thumbSrc = item.posterSrc || item.mediaSrc;
+        const card = document.createElement('article');
+        card.className = 'mob-dev-card';
+        card.innerHTML = `
+          <div class="mob-dev-media">
+            <img src="${thumbSrc}" alt="${item.title} preview" decoding="sync" loading="eager" />
+            <span class="mob-dev-status ${isWip ? 'is-wip' : 'is-rel'}">${isWip ? '🚧 In Dev' : '🚀 Done'}</span>
+            ${item.mediaType === 'video' ? '<span class="mob-vid-pill">▶ TRAILER</span>' : ''}
+          </div>
+          <div class="mob-dev-body">
+            <span class="mob-dev-cat">${item.category}</span>
+            <h3 class="mob-dev-title">${item.title}</h3>
+            <p class="mob-dev-sum">${item.shortSummary}</p>
+            <div class="mob-dev-tags">
+              ${(item.stack || []).slice(0, 4).map(t => `<span class="mob-dev-tag">${t}</span>`).join('')}
+            </div>
+            <div class="mob-dev-foot">
+              <button type="button" class="mob-dev-btn" data-mob-dev="${idx}">
+                <i class="${item.mediaType === 'video' ? 'ri-play-fill' : 'ri-eye-line'}"></i>
+                ${item.mediaType === 'video' ? 'Watch Trailer' : 'Inspect'}
+              </button>
+              ${item.demoUrl ? `<a class="mob-dev-btn is-live" href="${item.demoUrl}" target="_blank" rel="noopener noreferrer"><i class="ri-external-link-line"></i> Live</a>` : ''}
+              ${item.repoUrl ? `<a class="mob-dev-btn is-repo" href="${item.repoUrl}" target="_blank" rel="noopener noreferrer"><i class="ri-github-fill"></i> GitHub</a>` : ''}
+            </div>
+          </div>
+        `;
+        card.addEventListener('click', e => {
+          if (e.target.closest('a')) return;
+          openDevDetailModal(idx, { fromDepot: false });
+        });
+        list.appendChild(card);
+      });
+
+      sec.append(head, list);
+      mobDevWrap.appendChild(sec);
+    });
+  }
+
   // Mobile Filter Tabs
   mobSemBtns.forEach(btn => {
     btn.addEventListener('click', () => {
@@ -2292,7 +2604,7 @@
     });
   });
 
-  // Mobile Bottom View Switcher (Map | Quests)
+  // Mobile Bottom View Switcher (Map | Quests | Dev Lab)
   mobModeBtns.forEach(btn => {
     btn.addEventListener('click', () => {
       mobActiveView = btn.dataset.mobView;
@@ -2300,8 +2612,10 @@
         b.classList.toggle('is-active', b === btn);
         b.setAttribute('aria-pressed', String(b === btn));
       });
+      if (mobFilterBar) mobFilterBar.hidden = mobActiveView === 'dev';
       if (mobTrackView) mobTrackView.hidden = mobActiveView !== 'map';
       if (mobGridView) mobGridView.hidden = mobActiveView !== 'quests';
+      if (mobDevView) mobDevView.hidden = mobActiveView !== 'dev';
       window.scrollTo({ top: 0, behavior: 'smooth' });
     });
   });
@@ -2342,7 +2656,17 @@
     finishIntroImmediately();
   }
 
+  renderDesktopDevLabModal();
+  // Pre-warm the 4 Dev Lab thumbnails so the Desktop Depot modal renders with zero blank decode delay
+  devBuilds.forEach(item => {
+    const src = item.posterSrc || item.mediaSrc;
+    if (src) {
+      const pre = new Image();
+      pre.src = src;
+    }
+  });
   renderMobileViews();
+  renderMobileDevView();
   let wasMobileLayout = window.innerWidth <= 860;
   window.addEventListener('resize', () => {
     const nowMobile = window.innerWidth <= 860;
