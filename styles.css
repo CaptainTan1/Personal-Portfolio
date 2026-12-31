@@ -3603,3 +3603,37 @@ body[data-time='night'] .hud-worlds-pill {
     display: none;
   }
 }
+
+/* Main Portfolio link button (Trainer Card footer) */
+.hud-btn-main-portfolio {
+  background: linear-gradient(180deg, #ffe985 0%, #f5bd34 100%);
+  color: #3a1f04;
+  text-decoration: none;
+  box-shadow: 0 3px 0 var(--hud-border);
+  white-space: nowrap;
+}
+
+.hud-btn-main-portfolio:hover {
+  filter: brightness(1.06);
+}
+
+/* Trainer Card footer alignment: socials + Main Portfolio on row 1, ENTER button full-width on row 2 */
+.char-right-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+}
+
+.char-right-footer .hud-btn-main-portfolio {
+  justify-content: center;
+  min-height: 42px;
+}
+
+.char-right-footer .hud-btn-start {
+  flex: 1 1 100%;
+  justify-content: center;
+  min-height: 44px;
+}

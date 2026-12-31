@@ -5143,3 +5143,33 @@ body.is-intro-active .site-header {
     grid-template-columns: 1fr;
   }
 }
+
+/* Main Portfolio link button (Trainer Card footer) */
+.hud-btn-main-portfolio {
+  color: #3a1f04;
+  text-decoration: none;
+  white-space: nowrap;
+  background: linear-gradient(180deg, #ffe985 0%, #f5bd34 100%);
+  border: 2.5px solid #8a5614;
+  box-shadow: 0 3px 0 #8a5614;
+}
+
+.hud-btn-main-portfolio:hover {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+
+.char-right-footer {
+  flex-wrap: wrap;
+}
+
+/* Trainer Card footer alignment: socials + Main Portfolio on row 1, ENTER button full-width on row 2 */
+.char-right-footer {
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+
+.char-right-footer .hud-btn-start {
+  flex: 1 1 100%;
+  justify-content: center;
+}
